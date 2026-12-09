@@ -31,7 +31,7 @@ It translates into the Spanish variant your game uses: Spain, Mexico, Argentina,
 
 ## Requirements
 
-- Minecraft **Forge 1.20.1**, **NeoForge 1.21.1**, **NeoForge 26.3**, **Fabric 1.19.2**, **Fabric 1.20.1**, **Fabric 1.21.1** or **Fabric 26.3** (Fabric needs Fabric API; Mod Menu is optional). On 1.19.2, old-format FTB Quests and REI information pages with fixed text (like StaTech Industry's ore veins, made with KubeJS) are translated in memory, without changing the modpack's files.
+- Minecraft **Forge 1.20.1**, **NeoForge 1.21.1**, **NeoForge 1.21.11**, **NeoForge 26.3**, **Fabric 1.19.2**, **Fabric 1.20.1**, **Fabric 1.21.1**, **Fabric 1.21.11** or **Fabric 26.3** (Fabric needs Fabric API; Mod Menu is optional). On 1.19.2, old-format FTB Quests and REI information pages with fixed text (like StaTech Industry's ore veins, made with KubeJS) are translated in memory, without changing the modpack's files.
 - **Need another version or loader?** Ask in the CurseForge comments and I'll gladly add it!
 - **Client only.** Servers don't need it.
 - An AI (or none, in «Solo comunidad» mode), one of:
@@ -82,7 +82,7 @@ Traduce a la variante del español que tengas en el juego: España, México, Arg
 
 ## Qué necesitás
 
-- Minecraft **Forge 1.20.1**, **NeoForge 1.21.1**, **NeoForge 26.3**, **Fabric 1.19.2**, **Fabric 1.20.1**, **Fabric 1.21.1** o **Fabric 26.3** (Fabric necesita Fabric API; Mod Menu es opcional). En 1.19.2, las misiones de FTB Quests en formato viejo y las fichas de información de REI con texto fijo (como las vetas de minerales de StaTech Industry, armadas con KubeJS) se traducen en memoria, sin cambiar los archivos del modpack.
+- Minecraft **Forge 1.20.1**, **NeoForge 1.21.1**, **NeoForge 1.21.11**, **NeoForge 26.3**, **Fabric 1.19.2**, **Fabric 1.20.1**, **Fabric 1.21.1**, **Fabric 1.21.11** o **Fabric 26.3** (Fabric necesita Fabric API; Mod Menu es opcional). En 1.19.2, las misiones de FTB Quests en formato viejo y las fichas de información de REI con texto fijo (como las vetas de minerales de StaTech Industry, armadas con KubeJS) se traducen en memoria, sin cambiar los archivos del modpack.
 - **¿Lo necesitás en otra versión o loader?** Pedilo en los comentarios de CurseForge, ¡lo agrego con gusto!
 - **Solo cliente.** Los servidores no lo necesitan.
 - Una IA: **en tu PC** (Ollama con `translategemma:12b`, o `translategemma:4b` con menos VRAM) o **en la nube** (clave gratis de Gemini, Groq u OpenRouter). Los tiempos están en la tabla de arriba. En modo «Solo comunidad» no hace falta ninguna.

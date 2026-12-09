@@ -14,7 +14,7 @@ Usa una inteligencia artificial que corre **en tu propia PC** (gratis, sin cuent
 
 | | |
 |---|---|
-| **Minecraft** | **1.19.2** (Fabric), **1.20.1** (Forge o Fabric) o **1.21.1** (NeoForge o Fabric) o **26.3** (NeoForge o Fabric) |
+| **Minecraft** | **1.19.2** (Fabric), **1.20.1** (Forge o Fabric) o **1.21.1** y **1.21.11** (NeoForge o Fabric) o **26.3** (NeoForge o Fabric) |
 | **Placa de video** | Recomendado: 12 GB de VRAM o más. Con menos también funciona, usando un modelo más chico (ver abajo). |
 | **Espacio** | Unos 8 GB libres para el modelo de IA |
 | **Ollama** | El programa que hace correr la IA. Se instala una sola vez. (Si no tenés placa de video, mirá [IA en la nube](#ia-en-la-nube); si la comunidad ya tradujo tus mods, [no hace falta ninguna IA](#solo-comunidad-sin-ia).) |
@@ -48,6 +48,8 @@ Bajá el mod de [CurseForge](https://www.curseforge.com/minecraft/mc-mods/traduc
 - `traductor_es-neoforge-1.21.1-….jar` para modpacks de **NeoForge 1.21.1**
 - `traductor_es-fabric-1.20.1-….jar` para modpacks de **Fabric 1.20.1**
 - `traductor_es-fabric-1.21.1-….jar` para modpacks de **Fabric 1.21.1**
+- `traductor_es-neoforge-1.21.11-….jar` para modpacks de **NeoForge 1.21.11**
+- `traductor_es-fabric-1.21.11-….jar` para modpacks de **Fabric 1.21.11**
 - `traductor_es-neoforge-26.3-….jar` para modpacks de **NeoForge 26.3**
 - `traductor_es-fabric-26.3-….jar` para modpacks de **Fabric 26.3**
 - `traductor_es-fabric-1.19.2-….jar` para modpacks de **Fabric 1.19.2** (también traduce las misiones en el formato viejo y las fichas de información de REI con texto fijo, sin tocar los archivos del modpack)
@@ -229,11 +231,11 @@ Para muchos modpacks a la vez está [`tools/compartir.py`](tools/compartir.py) (
 Copiá este texto y pegalo en la IA que uses (ChatGPT, Claude, Gemini…). Te va a guiar paso a paso, con los datos correctos del mod. También podés copiarlo desde el juego: **Configurar → Guía → ¿Necesitás ayuda? → Copiar prompt**.
 
 ```text
-Quiero instalar el mod de Minecraft "Traductor ES" y necesito que me guíes paso a paso, en español y sin tecnicismos. Antes de empezar, preguntame: mi sistema operativo, mi placa de video y cuánta VRAM tiene, cuánta RAM tengo y qué loader y versión usa mi modpack (Forge, NeoForge o Fabric; 1.19.2, 1.20.1, 1.21.1 o 26.3). Con eso, recomendame IA en mi PC o en la nube. Dame un paso por vez y esperá a que te confirme antes de seguir.
+Quiero instalar el mod de Minecraft "Traductor ES" y necesito que me guíes paso a paso, en español y sin tecnicismos. Antes de empezar, preguntame: mi sistema operativo, mi placa de video y cuánta VRAM tiene, cuánta RAM tengo y qué loader y versión usa mi modpack (Forge, NeoForge o Fabric; 1.19.2, 1.20.1, 1.21.1, 1.21.11 o 26.3). Con eso, recomendame IA en mi PC o en la nube. Dame un paso por vez y esperá a que te confirme antes de seguir.
 
 Datos del mod (no inventes opciones que no estén acá):
 - Traduce los textos de los mods al español que el jugador tenga elegido en el juego (España, México, Argentina, Chile, Uruguay, Venezuela o Ecuador) usando una IA. Respeta las traducciones oficiales. Es un mod solo de cliente.
-- Hay un archivo por loader y versión: traductor_es-forge-1.20.1, traductor_es-neoforge-1.21.1, traductor_es-neoforge-26.3, traductor_es-fabric-1.19.2, traductor_es-fabric-1.20.1, traductor_es-fabric-1.21.1 y traductor_es-fabric-26.3 (….jar). Va en la carpeta "mods" del modpack. En Fabric también hace falta Fabric API; Mod Menu es opcional y agrega el botón para abrir el panel.
+- Hay un archivo por loader y versión: traductor_es-forge-1.20.1, traductor_es-neoforge-1.21.1, traductor_es-neoforge-1.21.11, traductor_es-neoforge-26.3, traductor_es-fabric-1.19.2, traductor_es-fabric-1.20.1, traductor_es-fabric-1.21.1, traductor_es-fabric-1.21.11 y traductor_es-fabric-26.3 (….jar). Va en la carpeta "mods" del modpack. En Fabric también hace falta Fabric API; Mod Menu es opcional y agrega el botón para abrir el panel.
 - El juego tiene que estar en algún español: Opciones → Idioma.
 
 Dos formas de usarlo:
@@ -294,8 +296,8 @@ El proyecto compila todas las versiones a la vez (hace falta Java 25 para Gradle
 ```
 
 - `common/`: lógica compartida (motor de traducción, validación, glosario, caché, libros y guías (Patchouli, Mantle, Citadel, IE, GuideME), misiones de FTB Quests, interfaz).
-- `common-modern/`: la capa de interfaz (`Gfx`, `Widgets`, `CustomButton`, `TextCompat`) para 1.20 y 1.21; `common-26/`, la misma capa para las 26.x; `fabric-1.19.2/` trae su propia versión.
-- `neoforge-1.21.1/`, `forge-1.20.1/`, `fabric-1.21.1/`, `fabric-1.20.1/`, `fabric-1.19.2/`, `fabric-26.3/` y `neoforge-26.3/`: solo lo que cambia entre plataformas (`Platform`, registro del pack y eventos). En Fabric el pack se suma con un mixin (`PackRepositoryMixin`).
+- `common-modern/`: la capa de interfaz (`Gfx`, `Widgets`, `CustomButton`, `TextCompat`) para 1.20 a 1.21.1; `common-1.21.11/` y `common-26/`, la misma capa para 1.21.11 y las 26.x; `fabric-1.19.2/` trae su propia versión.
+- `neoforge-1.21.1/`, `forge-1.20.1/`, `fabric-1.21.1/`, `fabric-1.20.1/`, `fabric-1.19.2/`, `fabric-1.21.11/`, `neoforge-1.21.11/`, `fabric-26.3/` y `neoforge-26.3/`: solo lo que cambia entre plataformas (`Platform`, registro del pack y eventos). En Fabric el pack se suma con un mixin (`PackRepositoryMixin`).
 
 Los jars quedan en `*/build/libs/`.
 

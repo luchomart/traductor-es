@@ -36,6 +36,8 @@ que ya traían chino (142 en FTB OceanBlock 2).
 | Invitar a completar (1.6.0) | El % se muestra como «en español gracias a la comunidad» (cuenta también caché y correcciones: decir «la comunidad tradujo» no sería cierto). En Conexión, «con IA» es el botón principal y «a mano» el secundario (decisión de Luciano). |
 | Descartado | Arreglar los cortes de renglón del manual de Actually Additions (es un error de su propio dibujado). |
 | Envío a la comunidad | Contenido dentro del árbol del commit, en tandas de ~1 MB (no un blob por archivo), y en un hilo que no depende de la pantalla, con aviso al terminar. 2026-11-17. |
+| Publicar 1.7.0 (2026-12-09) | Todo junto (1.6.1 + 26.3 + 1.21.11 + Forge 1.19.2) en vez de una subida por versión nueva: una sola tanda de jars, descripción y release. |
+| Capa de interfaz por familia (2026-12-09) | Una carpeta por familia de versiones (`common-modern`, `common-1.21.11`, `common-26`, la de 1.19.2) aunque se repitan archivos chicos, en vez de partirlas en piezas compartidas: más simple de seguir. |
 
 ## Pruebas de modelos locales (2026-10-13)
 300 textos reales de OceanBlock, el mismo pedido que hace el mod, en una RX 6700 XT 12 GB:

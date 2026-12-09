@@ -57,3 +57,7 @@ Para las otras versiones no hay instancia: se prueban en `run/`.
 - Probar `GitHubShare` contra GitHub real sin el juego: un main en el paquete `com.luchomart.traductores` con classpath `neoforge-1.21.1/build/classes/java/main` + gson. Camino con fork: cuenta `luchomartnvl1-lang`, device flow en dos pasos (pedir código → Luciano autoriza → esperar). Cerrar los PR de prueba.
 - No crear release ni tag de GitHub hasta que Luciano confirme que se publica (a veces junta versiones). Título: «Traductor ES X.Y.Z».
 - Nombres nuevos de Minecraft 26.x: `javap -cp ~/.gradle/caches/fabric-loom/26.3/minecraft-merged.jar <clase>` (Java 25 en `/usr/lib/jvm/java-25-openjdk`). El `run/` de 26.3 tiene Mod Menu 21.0.2 en `mods/` (bajado de Modrinth).
+- Versión nueva: armar su `run/` copiando `config.json` (Ollama, `shareKeys: false`) y `options.txt` (`es_es`) de `fabric-26.3/run/`; con el caché vacío la primera pasada traduce de verdad.
+- `javap` de versiones con mappings de Mojang (1.21.x): usar `~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/<versión>-loom.mappings…jar`, no el `-intermediary`.
+- NeoForge 26.x: en `neoforge.mods.toml` va `iconFile`/`iconBlur`; con `logoFile` sale un cartel al abrir que frena el juego antes del menú (y la pasada automática no arranca).
+- Al esperar el log de `run/`, no buscar «Error»: el narrador siempre falla en desarrollo («Error while loading the narrator»).

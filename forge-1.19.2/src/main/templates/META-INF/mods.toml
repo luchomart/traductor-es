@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="[43,)"
+license="${mod_license}"
+issueTrackerURL="https://github.com/luchomart/traductor-es/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+displayURL="https://github.com/luchomart/traductor-es"
+authors="luchomart"
+# Solo cliente: los servidores no lo necesitan y no se exige en ambos lados.
+displayTest="IGNORE_ALL_VERSION"
+description='''
+Traduce al español los textos de tus mods, desde cualquier idioma, usando una IA: en tu PC (Ollama, LM Studio) o en la nube (Gemini, Groq, OpenRouter).
+
+- Usa el español del juego: España, México, Argentina, Chile, Uruguay, Venezuela o Ecuador.
+- Respeta las traducciones oficiales y aprovecha otras variantes del español antes de traducir.
+- Traduce también los libros y guías del juego (Patchouli, Tinkers' Construct, AE2, Immersive Engineering…) y las misiones de FTB Quests.
+- Un asistente te guía la primera vez. Solo se traduce lo nuevo.
+
+Abrí "Configuración" para elegir la IA y ver el progreso. Comandos: /traductor
+'''
+logoFile="traductor_es.png"
+logoBlur=false
+credits="Hecho con ayuda de IA (Claude, de Anthropic)."
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="[43,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.19.2,1.20)"
+    ordering="NONE"
+    side="CLIENT"

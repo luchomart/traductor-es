@@ -1,6 +1,7 @@
 # Hoja de ruta hacia la publicación
 
-## 📍 Dónde quedamos (actualizado 2026-11-17)
+## 📍 Dónde quedamos (actualizado 2026-12-09)
+- **Versiones nuevas:** pidieron 26.3 en CurseForge. Lista priorizada en «Versiones de Minecraft por sumar» (abajo): Fabric 26.x primero. Falta decidir si va con la 1.6.1 (como 1.7.0) o aparte.
 - **Versión actual: 1.6.0, publicada en CurseForge (aprobada, descripción al día) y en GitHub** (release `v1.6.0` con los 5 jars, tag en `ed8cb07`; 1.371 descargas al 2026-11-17). La 1.5.0 no se subió.
 - **Próximo paso:** elegir qué más sale junto con la 1.6.1 (candidatos: «Mena de» → «Mineral de» en las fichas, comentarios de CurseForge, Forge 1.19.2), hacerlo y publicar todo junto.
 - **Sin publicar: 1.6.1, sale junto con la próxima actualización.** «Compartir» más rápido y en segundo plano. `GitHubShare.share` manda el contenido dentro del árbol del commit, en tandas de ~1 MB (antes, un pedido por archivo: minutos). El envío sigue aunque se cierre la pantalla, avisa con un toast y deja «Ver último envío». Probado contra GitHub (PR #5), desde un fork con la cuenta luchomartnvl1-lang (PR #7: el fork atrasado se puso al día solo) y en el juego (Fabric 1.20.1, PR #6); todos cerrados. `mod_version` ya es 1.6.1 y el CHANGELOG tiene su entrada: sumarle lo nuevo (o pasar a 1.7.0). Jars de prueba en `publicacion/subir-1.6.1/` (rehacerlos al publicar). La release y el tag se crearon y se borraron el 2026-11-17 (0 descargas): crearlos de nuevo al publicar.
@@ -15,6 +16,18 @@
 
 Publicación: **CurseForge + GitHub**, declarando que el mod se hizo con ayuda de IA.
 (Modrinth no permite proyectos con código mayormente generado por IA desde agosto de 2026.)
+
+## Versiones de Minecraft por sumar (lista del 2026-12-09)
+Por qué: un comentario en CurseForge pidió «26.3 or newer». Hoy hay jars para Fabric 1.19.2, 1.20.1 y 1.21.1, Forge 1.20.1 y NeoForge 1.21.1.
+Contexto: desde 2026 Mojang numera por año (26.1 en marzo, 26.2, 26.3 el 2026-09-15). Las 26.x piden **Java 25** (acá solo hay 21: instalar `jdk25-openjdk`) y no vienen ofuscadas (sin mappings). Ningún mod de 1.21.11 o anterior funciona en 26.1 (según la documentación de Fabric).
+
+Por prioridad:
+1. [ ] **Fabric 26.x**: lo que pidieron. Fabric la marca estable. Ver si un mismo jar cubre 26.1–26.3 o hace falta uno por versión. Interfaz: capa nueva (cambió el dibujado desde la 1.21.1).
+2. [ ] **NeoForge 26.x**: sale después de Fabric; el soporte de 26.3 estaba en beta según algunas fuentes (verificar al arrancar).
+3. [ ] **1.21.11 (Fabric y NeoForge)**: la última antes de las 26.x; muchos mods y modpacks se quedan ahí. Probablemente comparte la capa de interfaz con las 26.x.
+4. [ ] **Forge 1.19.2**: ya estaba en la lista (Fase 3). Hay modpacks grandes en esa versión.
+- Descartadas por ahora: 1.12.2 (RLCraft; demasiado vieja, otra base entera) y NeoForge 1.20.1 (el jar de Forge 1.20.1 suele servir; confirmar si alguien lo pide).
+- Antes de arrancar: confirmar en fabricmc.net y neoforged.net las versiones estables y cuál de las 26.x tiene más mods.
 
 ## 1.6.0: solo comunidad (hecha 2026-11-12)
 Objetivo: que quien tiene un modpack ya cubierto por la comunidad no tenga que conectar Ollama ni una clave, y que pueda completar lo que falta.

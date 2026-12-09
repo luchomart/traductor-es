@@ -56,3 +56,4 @@ Para las otras versiones no hay instancia: se prueban en `run/`.
 - Tests: `./gradlew :neoforge-1.21.1:test` (no hay proyecto `common`); resultados en `neoforge-1.21.1/build/test-results/test/`.
 - Probar `GitHubShare` contra GitHub real sin el juego: un main en el paquete `com.luchomart.traductores` con classpath `neoforge-1.21.1/build/classes/java/main` + gson. Camino con fork: cuenta `luchomartnvl1-lang`, device flow en dos pasos (pedir código → Luciano autoriza → esperar). Cerrar los PR de prueba.
 - No crear release ni tag de GitHub hasta que Luciano confirme que se publica (a veces junta versiones). Título: «Traductor ES X.Y.Z».
+- Nombres nuevos de Minecraft 26.x: `javap -cp ~/.gradle/caches/fabric-loom/26.3/minecraft-merged.jar <clase>` (Java 25 en `/usr/lib/jvm/java-25-openjdk`). El `run/` de 26.3 tiene Mod Menu 21.0.2 en `mods/` (bajado de Modrinth).

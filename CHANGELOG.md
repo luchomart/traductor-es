@@ -3,11 +3,11 @@
 ## 1.7.0
 
 **English**
-- **Minecraft 26.3 (Fabric).** New jar for Fabric 26.3, with everything the other versions have (Fabric API needed; Mod Menu optional).
+- **Minecraft 26.3 (Fabric and NeoForge).** New jars for Fabric 26.3 and NeoForge 26.3, with everything the other versions have (on Fabric, Fabric API is needed; Mod Menu is optional).
 - **Sharing is much faster and runs in the background.** *Herramientas → Compartir… → Enviar a la comunidad* now sends everything in one or two requests instead of one per file (a big modpack went from minutes to seconds). You can go back and keep playing while it sends: a notice in the corner tells you when it's done (or if it failed), and **Ver último envío** opens your pull request.
 
 **Español**
-- **Minecraft 26.3 (Fabric).** Nuevo jar para Fabric 26.3, con todo lo que tienen las otras versiones (necesita Fabric API; Mod Menu es opcional).
+- **Minecraft 26.3 (Fabric y NeoForge).** Nuevos jars para Fabric 26.3 y NeoForge 26.3, con todo lo que tienen las otras versiones (en Fabric necesita Fabric API; Mod Menu es opcional).
 - **Compartir es mucho más rápido y sigue en segundo plano.** *Herramientas → Compartir… → Enviar a la comunidad* ahora manda todo en uno o dos pedidos en vez de uno por archivo (en un modpack grande, de minutos a segundos). Podés volver y seguir jugando mientras se manda: un aviso en la esquina te dice cuando terminó (o si falló), y **Ver último envío** abre tu pull request.
 
 ## 1.6.0

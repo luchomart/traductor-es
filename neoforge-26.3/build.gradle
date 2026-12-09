@@ -1,0 +1,61 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+ext {
+    neo_minecraft_version = '26.3'
+    neo_version_26 = '26.3.0.119'
+}
+
+version = mod_version
+group = mod_group_id
+
+// La lógica compartida con las otras versiones vive en ../common
+sourceSets.main.java.srcDir('../common/src/main/java')
+// Capa de interfaz de las 26.x (la de common-modern no compila acá).
+sourceSets.main.java.srcDir('../common-26/src/main/java')
+sourceSets.main.resources.srcDir('../common/src/main/resources')
+
+base {
+    archivesName = "${mod_id}-neoforge-${neo_minecraft_version}"
+}
+
+// Las 26.x piden Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    // Desde la 26.1 el juego viene sin ofuscar: no hace falta parchment.
+    version = neo_version_26
+
+    runs {
+        client {
+            client()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            mod_id     : mod_id,
+            mod_name   : mod_name,
+            mod_license: mod_license,
+            mod_version: mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

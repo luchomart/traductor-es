@@ -91,15 +91,15 @@ public class ReplaceScreen extends BaseScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 266) { scroll = Math.max(0, scroll - perPage); return true; }
-        if (keyCode == 267) { scroll = Math.min(maxScroll(), scroll + perPage); return true; }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+    protected boolean onKey(int keyCode, int modifiers) {
+        if (keyCode == Keys.PAGE_UP) { scroll = Math.max(0, scroll - perPage); return true; }
+        if (keyCode == Keys.PAGE_DOWN) { scroll = Math.min(maxScroll(), scroll + perPage); return true; }
+        return false;
     }
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     @Override

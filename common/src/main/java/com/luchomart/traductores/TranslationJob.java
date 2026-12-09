@@ -651,7 +651,7 @@ public class TranslationJob implements Runnable {
             CompletableFuture<Scan> f = new CompletableFuture<>();
             mc.execute(() -> {
                 try {
-                    if (mc.getOverlay() != null) { f.complete(null); return; } // recargando recursos
+                    if (Mc.reloading()) { f.complete(null); return; } // recargando recursos
                     ResourceManager rm = mc.getResourceManager();
                     f.complete(new Scan(LangScanner.scan(rm),
                             cfg.translateBooks ? Books.scan(rm, target, cfg.useSpanishVariants ? fallbacks : List.of()) : List.of()));

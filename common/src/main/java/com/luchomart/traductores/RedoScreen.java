@@ -92,7 +92,7 @@ public class RedoScreen extends BaseScreen {
             Traductor.start();
             parent.report(Component.literal("Se van a traducir de nuevo " + Traductor.fmt(n) + " textos que había hecho «" + model
                     + "», con " + modelName() + ". Lo anterior quedó en respaldos/.").withStyle(ChatFormatting.GREEN));
-            minecraft.setScreen(parent);
+            Mc.setScreen(parent);
         } catch (Exception e) {
             TraductorES.LOG.error("[Traductor ES] No se pudo rehacer {}", model, e);
             message = "No se pudo: " + LlmClient.describe(e);
@@ -128,6 +128,6 @@ public class RedoScreen extends BaseScreen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 }

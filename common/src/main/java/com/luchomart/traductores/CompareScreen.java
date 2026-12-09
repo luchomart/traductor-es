@@ -146,7 +146,7 @@ public class CompareScreen extends BaseScreen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     /**

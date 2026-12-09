@@ -3,7 +3,6 @@ package com.luchomart.traductores;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -121,7 +120,7 @@ public class ShareScreen extends BaseScreen {
             code = c;
             Minecraft.getInstance().execute(() -> {
                 Minecraft.getInstance().keyboardHandler.setClipboard(c.userCode());
-                Util.getPlatform().openUri(c.verificationUri());
+                Mc.openUri(c.verificationUri());
                 rebuildWidgets();
             });
             GitHubShare.Login l = gh.waitForLogin(c, () -> cancelLogin);
@@ -171,7 +170,7 @@ public class ShareScreen extends BaseScreen {
     private static void finished(String url, String error, boolean loginLost) {
         sendingNow = false;
         if (url != null) lastPrUrl = url;
-        if (Minecraft.getInstance().screen instanceof ShareScreen s) {
+        if (Mc.screen() instanceof ShareScreen s) {
             if (loginLost) s.login = null;
             if (error != null) {
                 s.fail(error);
@@ -209,8 +208,8 @@ public class ShareScreen extends BaseScreen {
         try {
             deleteExportDir();
             CommunityExport.writeTo(EXPORT_DIR, result.files());
-            Util.getPlatform().openFile(EXPORT_DIR.toFile());
-            Util.getPlatform().openUri(UPLOAD_URL);
+            Mc.openPath(EXPORT_DIR);
+            Mc.openUri(UPLOAD_URL);
             minecraft.keyboardHandler.setClipboard(CommunityExport.title(result));
             message = "Listo. En la página que se abrió, arrastrá la carpeta " + String.join(" y ", variants(result))
                     + " (está en config/traductor_es/para-compartir). El título ya está copiado: pegalo con Ctrl+V en el primer "
@@ -293,7 +292,7 @@ public class ShareScreen extends BaseScreen {
                 if (c != null) {
                     addRenderableWidget(Widgets.button(Component.literal("Copiar código"), b -> minecraft.keyboardHandler.setClipboard(c.userCode()))
                             .bounds(mid - 154, y, 100, 20).build());
-                    addRenderableWidget(Widgets.button(Component.literal("Abrir GitHub"), b -> Util.getPlatform().openUri(c.verificationUri()))
+                    addRenderableWidget(Widgets.button(Component.literal("Abrir GitHub"), b -> Mc.openUri(c.verificationUri()))
                             .bounds(mid - 50, y, 100, 20).build());
                 }
                 addRenderableWidget(Widgets.button(Component.literal("Cancelar"), b -> {
@@ -302,7 +301,7 @@ public class ShareScreen extends BaseScreen {
                     rebuildWidgets();
                 }).bounds(mid + 54, y, 100, 20).build());
             }
-            case DONE -> addRenderableWidget(Widgets.button(Component.literal("Ver en GitHub"), b -> Util.getPlatform().openUri(prUrl))
+            case DONE -> addRenderableWidget(Widgets.button(Component.literal("Ver en GitHub"), b -> Mc.openUri(prUrl))
                     .bounds(mid - 60, y, 120, 20).build());
             case ERROR -> addRenderableWidget(Widgets.button(Component.literal("Probar de nuevo"), b -> {
                 message = null;
@@ -327,7 +326,7 @@ public class ShareScreen extends BaseScreen {
             x += 144;
         }
         if (url != null) {
-            addRenderableWidget(Widgets.button(Component.literal("Ver último envío"), b -> Util.getPlatform().openUri(url))
+            addRenderableWidget(Widgets.button(Component.literal("Ver último envío"), b -> Mc.openUri(url))
                     .bounds(x, y, 140, 20).tooltip(Component.literal("El pull request que mandaste en esta sesión.")).build());
         }
     }
@@ -386,6 +385,6 @@ public class ShareScreen extends BaseScreen {
     @Override
     public void onClose() {
         cancelLogin = true;
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 }

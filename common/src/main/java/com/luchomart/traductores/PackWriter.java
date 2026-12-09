@@ -26,7 +26,11 @@ public final class PackWriter {
         try {
             Files.createDirectories(DIR.resolve("assets"));
             Path meta = DIR.resolve("pack.mcmeta");
-            String json = "{\n  \"pack\": {\n    \"pack_format\": " + Platform.PACK_FORMAT
+            // Desde el formato 65 (1.21.9) el pack declara un rango (min_format/max_format) en vez de pack_format.
+            String format = Platform.PACK_FORMAT >= 65
+                    ? "\"min_format\": " + Platform.PACK_FORMAT + ",\n    \"max_format\": " + Platform.PACK_FORMAT
+                    : "\"pack_format\": " + Platform.PACK_FORMAT;
+            String json = "{\n  \"pack\": {\n    " + format
                     + ",\n    \"description\": \"Traducciones al español generadas por Traductor ES\"\n  }\n}\n";
             if (!Files.exists(meta) || !Files.readString(meta, StandardCharsets.UTF_8).equals(json)) {
                 Files.writeString(meta, json, StandardCharsets.UTF_8);

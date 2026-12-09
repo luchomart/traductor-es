@@ -3,7 +3,6 @@ package com.luchomart.traductores;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -24,14 +23,15 @@ public final class LangScanner {
 
     /** namespace → idioma → clave → texto. Solo carga los idiomas que hacen falta. */
     public static Map<String, Map<String, Map<String, String>>> scan(ResourceManager rm) {
-        Map<ResourceLocation, List<Resource>> stacks = rm.listResourceStacks("lang", rl -> LANG_FILE.matcher(rl.getPath()).matches());
+        Map<String, List<Resource>> stacks = Mc.listStacks(rm, "lang", path -> LANG_FILE.matcher(path).matches());
 
         // Primero se agrupan los archivos por namespace sin leerlos.
         Map<String, Map<String, List<Resource>>> files = new TreeMap<>();
-        for (Map.Entry<ResourceLocation, List<Resource>> e : stacks.entrySet()) {
-            Matcher m = LANG_FILE.matcher(e.getKey().getPath());
+        for (Map.Entry<String, List<Resource>> e : stacks.entrySet()) {
+            int colon = e.getKey().indexOf(':');
+            Matcher m = LANG_FILE.matcher(e.getKey().substring(colon + 1));
             if (!m.matches()) continue;
-            files.computeIfAbsent(e.getKey().getNamespace(), k -> new TreeMap<>()).put(m.group(1), e.getValue());
+            files.computeIfAbsent(e.getKey().substring(0, colon), k -> new TreeMap<>()).put(m.group(1), e.getValue());
         }
 
         Map<String, Map<String, Map<String, String>>> out = new TreeMap<>();

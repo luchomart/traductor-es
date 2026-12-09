@@ -1,7 +1,7 @@
 # Hoja de ruta hacia la publicación
 
 ## 📍 Dónde quedamos (actualizado 2026-12-09)
-- **Versiones nuevas:** pidieron 26.3 en CurseForge. Lista priorizada en «Versiones de Minecraft por sumar» (abajo): Fabric 26.x primero. Falta decidir si va con la 1.6.1 (como 1.7.0) o aparte.
+- **Versiones nuevas:** pidieron 26.3 en CurseForge. **Fabric 26.3 hecho y probado en `run/` (2026-12-09)**, sin publicar. Falta decidir si sale con la 1.6.1 (como 1.7.0) o aparte. Antes de publicar: probar en 1.20.1 o 1.21.1 el editor (Ctrl+Enter, Re Pág/Av Pág, arrastrar la barra), porque sus teclas y clics ahora pasan por `Keys` y los ganchos de `BaseScreen`. Siguiente de la lista: NeoForge 26.x.
 - **Versión actual: 1.6.0, publicada en CurseForge (aprobada, descripción al día) y en GitHub** (release `v1.6.0` con los 5 jars, tag en `ed8cb07`; 1.371 descargas al 2026-11-17). La 1.5.0 no se subió.
 - **Próximo paso:** elegir qué más sale junto con la 1.6.1 (candidatos: «Mena de» → «Mineral de» en las fichas, comentarios de CurseForge, Forge 1.19.2), hacerlo y publicar todo junto.
 - **Sin publicar: 1.6.1, sale junto con la próxima actualización.** «Compartir» más rápido y en segundo plano. `GitHubShare.share` manda el contenido dentro del árbol del commit, en tandas de ~1 MB (antes, un pedido por archivo: minutos). El envío sigue aunque se cierre la pantalla, avisa con un toast y deja «Ver último envío». Probado contra GitHub (PR #5), desde un fork con la cuenta luchomartnvl1-lang (PR #7: el fork atrasado se puso al día solo) y en el juego (Fabric 1.20.1, PR #6); todos cerrados. `mod_version` ya es 1.6.1 y el CHANGELOG tiene su entrada: sumarle lo nuevo (o pasar a 1.7.0). Jars de prueba en `publicacion/subir-1.6.1/` (rehacerlos al publicar). La release y el tag se crearon y se borraron el 2026-11-17 (0 descargas): crearlos de nuevo al publicar.
@@ -22,7 +22,11 @@ Por qué: un comentario en CurseForge pidió «26.3 or newer». Hoy hay jars par
 Contexto: desde 2026 Mojang numera por año (26.1 en marzo, 26.2, 26.3 el 2026-09-15). Las 26.x piden **Java 25** (acá solo hay 21: instalar `jdk25-openjdk`) y no vienen ofuscadas (sin mappings). Ningún mod de 1.21.11 o anterior funciona en 26.1 (según la documentación de Fabric).
 
 Por prioridad:
-1. [ ] **Fabric 26.x**: lo que pidieron. Fabric la marca estable. Ver si un mismo jar cubre 26.1–26.3 o hace falta uno por versión. Interfaz: capa nueva (cambió el dibujado desde la 1.21.1).
+1. [x] **Fabric 26.3** (2026-12-09): módulo `fabric-26.3/` + capa `common-26/`. Loom 1.15.5 alcanzó (plugin `net.fabricmc.fabric-loom`, sin mappings ni `mod*`); Gradle corre con Java 25 (`gradle/gradle-daemon-jvm.properties`). Probado en `run/` con Ollama: tres pasadas (508 textos → 2 → 0), aviso de la esquina, panel, ruedita, editor (Ctrl+Enter, Re Pág/Av Pág, barra) y Mod Menu.
+   - Lo que cambió en 26.x: `GuiGraphics` → `GuiGraphicsExtractor` (`render*` → `extract*`), `ResourceLocation` → `Identifier`, `setScreen`/`screen`/`overlay`/toasts/chat pasaron a `Minecraft.gui`, `Util` → `net.minecraft.util.Util` y enlaces con `Blaze3D.openUri`. Teclas y mouse dejaron GLFW: **el clic izquierdo es 1** y los códigos de teclas son otros (Enter 40, Re Pág 75, Ctrl 192). `pack.mcmeta` lleva `min_format`/`max_format` (formato 97).
+   - En `common/`, lo que cambia entre versiones pasa por `Mc`, `Keys`, `Widgets` y los ganchos `onKey`/`onMouseDown`/`onMouseDrag`/`onMouseUp` de `BaseScreen`.
+   - En 26.x `EditBox` no tiene filtro: los campos numéricos aceptan letras y se validan al leerlos. El aviso (toast) es de una línea (ya no hay `SystemToast.multiline`): mirar si un texto largo se ve bien.
+   - Pendiente: ver si el jar anda en 26.1, 26.2 y 26.4 (`"minecraft": "~26.3"` hoy solo acepta 26.3.x).
 2. [ ] **NeoForge 26.x**: sale después de Fabric; el soporte de 26.3 estaba en beta según algunas fuentes (verificar al arrancar).
 3. [ ] **1.21.11 (Fabric y NeoForge)**: la última antes de las 26.x; muchos mods y modpacks se quedan ahí. Probablemente comparte la capa de interfaz con las 26.x.
 4. [ ] **Forge 1.19.2**: ya estaba en la lista (Fase 3). Hay modpacks grandes en esa versión.

@@ -276,7 +276,7 @@ public class CorrectionScreen extends BaseScreen {
         // Con un aviso, el cuadro se achica para que el aviso entre entre el contador y los botones.
         int boxH = Math.max(40, by - 22 - boxTop - (warning != null ? 34 : 0));
         editorBottom = boxTop + boxH;
-        editor = new MultiLineEditBox(font, left, boxTop, W, boxH, Component.literal("Escribí la traducción correcta"), Component.literal("Traducción"));
+        editor = Widgets.multiline(font, left, boxTop, W, boxH, Component.literal("Escribí la traducción correcta"), Component.literal("Traducción"));
         editor.setCharacterLimit(10000);
         // Minecraft dibuja los códigos § como colores y no se ven: en el editor aparecen como &9, &r…
         codeMark = AMP_CODE.matcher(e.original + e.current()).find() ? "¤" : "&";
@@ -377,7 +377,7 @@ public class CorrectionScreen extends BaseScreen {
             byKey.put(e.ns + ":" + e.key, e);
         }
         String scope = filter.label + (mod != null ? " · " + sourceLabel(mod) : "") + (query.isBlank() ? "" : " · «" + query.strip() + "»");
-        minecraft.setScreen(new ReplaceScreen(this, targets, scope, changes -> applyReplace(changes, byKey)));
+        Mc.setScreen(new ReplaceScreen(this, targets, scope, changes -> applyReplace(changes, byKey)));
     }
 
     /** Guarda los reemplazos como correcciones, en una sola escritura, y los aplica una vez. */
@@ -394,7 +394,7 @@ public class CorrectionScreen extends BaseScreen {
             Corrections.putAll(out);
         } catch (Exception ex) {
             status = null;
-            minecraft.setScreen(this);
+            Mc.setScreen(this);
             warningInList = "No se pudo guardar: " + ex.getMessage();
             return;
         }
@@ -406,7 +406,7 @@ public class CorrectionScreen extends BaseScreen {
         String applied = applyAll(quests);
         warningInList = null;
         status = Traductor.fmt(out.size()) + " reemplazados. " + applied;
-        minecraft.setScreen(this);
+        Mc.setScreen(this);
     }
 
     private void setFilter(Filter f) {
@@ -472,29 +472,26 @@ public class CorrectionScreen extends BaseScreen {
     private int listBottom() { return TOP + perPage * ROW - 2; }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    protected boolean onMouseDown(double mouseX, double mouseY, int button) {
         if (editing == null && button == 0 && maxScroll() > 0 && mouseX >= barX() && mouseX < barX() + BAR
                 && mouseY >= TOP && mouseY < listBottom()) {
             dragging = true;
             dragTo(mouseY);
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return false;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
-        if (dragging) {
-            dragTo(mouseY);
-            return true;
-        }
-        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
+    protected boolean onMouseDrag(double mouseX, double mouseY, int button) {
+        if (!dragging) return false;
+        dragTo(mouseY);
+        return true;
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    protected void onMouseUp(double mouseX, double mouseY, int button) {
         dragging = false;
-        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     /** Lleva la lista a la altura del mouse sobre la barra (arriba = principio, abajo = final). */
@@ -504,18 +501,18 @@ public class CorrectionScreen extends BaseScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    protected boolean onKey(int keyCode, int modifiers) {
         // Ctrl+Enter: guardar y siguiente (Enter solo es un salto de línea en el cuadro).
-        if (editing != null && (keyCode == 257 || keyCode == 335) && (modifiers & 2) != 0) {
+        if (editing != null && (keyCode == Keys.ENTER || keyCode == Keys.NUMPAD_ENTER) && Keys.ctrl(modifiers)) {
             save(nextEntry() != null);
             return true;
         }
         if (editing == null) {
             // Re Pág / Av Pág
-            if (keyCode == 266) { scrollTo(scroll - perPage); return true; }
-            if (keyCode == 267) { scrollTo(scroll + perPage); return true; }
+            if (keyCode == Keys.PAGE_UP) { scrollTo(scroll - perPage); return true; }
+            if (keyCode == Keys.PAGE_DOWN) { scrollTo(scroll + perPage); return true; }
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return false;
     }
 
     // ---------- Acciones ----------
@@ -656,7 +653,7 @@ public class CorrectionScreen extends BaseScreen {
     public void onClose() {
         if (editing != null) closeEditor(null);
         else if (pickingMod) toggleModPicker();
-        else minecraft.setScreen(parent);
+        else Mc.setScreen(parent);
     }
 
     // ---------- Dibujo ----------

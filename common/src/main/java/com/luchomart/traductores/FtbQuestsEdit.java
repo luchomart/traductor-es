@@ -25,13 +25,13 @@ public final class FtbQuestsEdit {
 
     private static void restore(CompoundTag data, String key) {
         Tag tag = data.get(key);
-        if (tag instanceof StringTag) {
-            String original = FtbQuests.originalOf(tag.getAsString());
+        if (tag instanceof StringTag text) {
+            String original = FtbQuests.originalOf(Mc.text(text));
             if (original != null) data.putString(key, original);
         } else if (tag instanceof ListTag list) {
             for (int i = 0; i < list.size(); i++) {
                 if (!(list.get(i) instanceof StringTag line)) continue;
-                String original = FtbQuests.originalOf(line.getAsString());
+                String original = FtbQuests.originalOf(Mc.text(line));
                 if (original != null) list.set(i, StringTag.valueOf(original));
             }
         }

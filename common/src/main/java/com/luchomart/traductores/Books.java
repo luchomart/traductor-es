@@ -7,7 +7,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -269,19 +268,20 @@ public final class Books {
     }
 
     private static List<Book> scan(ResourceManager rm, Format format, String target, List<String> variants) {
-        Map<ResourceLocation, List<Resource>> stacks = new java.util.HashMap<>();
+        // Clave: "namespace:ruta".
+        Map<String, List<Resource>> stacks = new java.util.HashMap<>();
         for (String folder : format.folders) {
-            stacks.putAll(rm.listResourceStacks(folder, rl -> rl.getPath().endsWith(".json") || rl.getPath().endsWith(".lang")
-                    || rl.getPath().endsWith(".txt") || rl.getPath().endsWith(".md")));
+            stacks.putAll(Mc.listStacks(rm, folder, p -> p.endsWith(".json") || p.endsWith(".lang")
+                    || p.endsWith(".txt") || p.endsWith(".md")));
         }
-        Set<String> paths = new HashSet<>();
-        for (ResourceLocation rl : stacks.keySet()) paths.add(rl.getNamespace() + ":" + rl.getPath());
+        Set<String> paths = new HashSet<>(stacks.keySet());
         // ns/libro → idioma → archivo → recurso de más arriba (sin contar nuestro pack)
         Map<String, Map<String, Map<String, Resource>>> index = new TreeMap<>();
-        for (Map.Entry<ResourceLocation, List<Resource>> e : stacks.entrySet()) {
-            Matcher m = format.path.matcher(e.getKey().getPath());
+        for (Map.Entry<String, List<Resource>> e : stacks.entrySet()) {
+            int colon = e.getKey().indexOf(':');
+            Matcher m = format.path.matcher(e.getKey().substring(colon + 1));
             if (!m.matches()) continue;
-            String ns = e.getKey().getNamespace();
+            String ns = e.getKey().substring(0, colon);
             String bookName = m.group(1).isEmpty() ? "manual" : m.group(1), rel = m.group(3);
             String lang = m.group(2) == null ? "en_us" : m.group(2);
             if (!belongs(format, paths, ns, bookName, rel)) continue;

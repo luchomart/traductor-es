@@ -50,7 +50,7 @@ public final class OriginalText {
             if (usesKey(line, mine)) { translatedByUs = true; break; }
         }
         if (!translatedByUs) return;
-        if (Screen.hasAltDown()) {
+        if (Mc.altDown()) {
             lines.replaceAll(line -> toEnglish(line, en));
             lines.add(Component.literal("Original en inglés").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         } else {

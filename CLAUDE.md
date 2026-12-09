@@ -9,12 +9,13 @@ Para jugadores: `README.md`. Textos de CurseForge: `publicacion/curseforge.md`.
 
 ## Estructura
 - `common/`: toda la lógica (motor, validador, Masker, glosario, caché, libros, FTB Quests, interfaz). Tests en `common/src/test`.
-- `common-modern/`: capa de interfaz para 1.20+ (`Gfx`, `Widgets`, `CustomButton`, `TextCompat`). En `common/` usar esa capa, nunca `GuiGraphics` ni `Button.builder`.
-- `neoforge-1.21.1/`, `forge-1.20.1/` (ModDevGradle legacyforge), `fabric-1.21.1/`, `fabric-1.20.1/`, `fabric-1.19.2/` (Loom; trae su propia capa de interfaz):
+- `common-modern/`: capa para 1.20/1.21 (`Gfx`, `Widgets`, `CustomButton`, `TextCompat`, `Mc`, `Keys`). `common-26/`: la misma capa para las 26.x. En `common/` usar esa capa, nunca `GuiGraphics`, `Button.builder`, `ResourceLocation`, `Util`, `minecraft.setScreen`/`.screen` ni números de teclas o botones (en 26.x el clic izquierdo es 1 y las teclas no son las de GLFW). Teclas y clics, con los ganchos `onKey`/`onMouseDown`… de `BaseScreen`. Un método nuevo de la capa va en las tres: `common-modern`, `common-26` y la de `fabric-1.19.2`.
+- `neoforge-1.21.1/`, `forge-1.20.1/` (ModDevGradle legacyforge), `fabric-1.21.1/`, `fabric-1.20.1/`, `fabric-1.19.2/` (Loom; trae su propia capa de interfaz), `fabric-26.3/` (plugin `net.fabricmc.fabric-loom`, sin mappings, Java 25):
   solo `Platform`, registro del pack y eventos. En Fabric el pack entra con un mixin (`PackRepositoryMixin`).
 
 ## Comandos
 - Compilar todo: `./gradlew build` → jars en `*/build/libs/`. Versión en `mod_version` de `gradle.properties`.
+  Gradle corre con Java 25 (lo pide `fabric-26.3`; lo elige solo por `gradle/gradle-daemon-jvm.properties`); cada módulo compila con su Java.
 - Cliente de desarrollo: `./gradlew :fabric-1.20.1:runClient` (config de prueba en `fabric-1.20.1/run/`, ignorada por git).
 - Archivos para CurseForge: `publicacion/subir-X.Y.Z/` (ignorada por git).
 

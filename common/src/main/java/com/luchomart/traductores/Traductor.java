@@ -142,8 +142,8 @@ public final class Traductor {
             if (j.hasMissing() && !inMenu && !j.packChanged) toast("Traductor ES", missingInvite(j));
             // Falló por algo de configuración y el jugador está en el menú: el asistente lo ayuda a arreglarlo.
             Config cfg = Config.get();
-            if (j.setupProblem && cfg.showWizard && !wizardDismissed && mc.screen instanceof TitleScreen) {
-                mc.setScreen(new WizardScreen(mc.screen));
+            if (j.setupProblem && cfg.showWizard && !wizardDismissed && Mc.screen() instanceof TitleScreen) {
+                Mc.setScreen(new WizardScreen(Mc.screen()));
             }
         });
     }
@@ -184,7 +184,7 @@ public final class Traductor {
         // Primera vez (o nunca se completó): el asistente en vez de traducir directamente.
         Config setup = Config.get();
         if (!setup.setupDone && setup.showWizard && !wizardDismissed && !isRunning()) {
-            mc.execute(() -> mc.setScreen(new WizardScreen(screen)));
+            mc.execute(() -> Mc.setScreen(new WizardScreen(screen)));
             return;
         }
         // Se evalúa una vez por idioma: si el jugador lo cambia a español durante la sesión, arranca.
@@ -341,7 +341,7 @@ public final class Traductor {
         if (button != 0 || !(screen instanceof TitleScreen) || !insideToast(mouseX, mouseY)) return false;
         TranslationJob j = job;
         // Si quedó algo en inglés, en la pestaña donde se elige qué hacer (traducirlo a mano o completarlo con IA).
-        Minecraft.getInstance().setScreen(j != null && j.hasMissing() ? ConfigScreen.onConnectionTab(screen) : new ConfigScreen(screen));
+        Mc.setScreen(j != null && j.hasMissing() ? ConfigScreen.onConnectionTab(screen) : new ConfigScreen(screen));
         return true;
     }
 
@@ -358,7 +358,7 @@ public final class Traductor {
                 .then(LiteralArgumentBuilder.<S>literal("panel").executes(ctx -> {
                     // Al tick siguiente: el chat se cierra después de ejecutar el comando y taparía el panel.
                     Minecraft mc = Minecraft.getInstance();
-                    mc.tell(() -> mc.setScreen(new ConfigScreen(mc.screen)));
+                    mc.execute(() -> Mc.setScreen(new ConfigScreen(Mc.screen())));
                     return Command.SINGLE_SUCCESS;
                 }))
                 .then(LiteralArgumentBuilder.<S>literal("iniciar").executes(ctx -> reply(ctx, start() ? "Traducción iniciada" : "Ya hay una traducción en curso")))
@@ -386,7 +386,7 @@ public final class Traductor {
     /** El editor de correcciones, con la búsqueda ya escrita. Al tick siguiente, como el panel. */
     private static int openCorrections(String query) {
         Minecraft mc = Minecraft.getInstance();
-        mc.tell(() -> mc.setScreen(new CorrectionScreen(mc.screen, query)));
+        mc.execute(() -> Mc.setScreen(new CorrectionScreen(Mc.screen(), query)));
         return Command.SINGLE_SUCCESS;
     }
 
@@ -405,7 +405,7 @@ public final class Traductor {
 
     /** Los comandos son del cliente: la respuesta va directo al chat propio. */
     private static void chat(Component line) {
-        Minecraft.getInstance().gui.getChat().addMessage(line);
+        Mc.chat(line);
     }
 
     // ---------- Texto de estado ----------

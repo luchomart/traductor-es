@@ -1,7 +1,6 @@
 package com.luchomart.traductores;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -123,12 +122,12 @@ public class ConfigScreen extends BaseScreen {
             laidOutTextH = textH;
             addRenderableWidget(Widgets.button(Component.literal("Traducir lo que falta con IA"), b -> {
                 cfg.save();
-                minecraft.setScreen(WizardScreen.completeWithAi(this));
+                Mc.setScreen(WizardScreen.completeWithAi(this));
             }).bounds(innerX, y + textH, bigW, 20).tooltip(Component.literal(
                     "El asistente te ayuda a elegir una IA (en tu PC o en la nube) para traducir lo que la comunidad todavía no tiene.")).build());
             addRenderableWidget(Widgets.button(Component.literal("Traducir a mano"), b -> {
                 cfg.save();
-                minecraft.setScreen(CorrectionScreen.missing(this));
+                Mc.setScreen(CorrectionScreen.missing(this));
             }).bounds(innerX + bigW + 4, y + textH, smallW, 20).tooltip(Component.literal(
                     "Abre el editor en la pestaña «Faltan». Lo que traduzcas compartilo en Herramientas → Compartir…: así le sirve a todos.")).build());
             return;
@@ -159,7 +158,7 @@ public class ConfigScreen extends BaseScreen {
         Widgets.tooltip(model, Component.literal("Vacío = se elige solo el recomendado del servicio."));
         addRenderableWidget(Widgets.button(Component.literal("Elegir…"), b -> {
             cfg.save();
-            minecraft.setScreen(new ModelSelectScreen(this));
+            Mc.setScreen(new ModelSelectScreen(this));
         }).bounds(fieldX + fieldW - HELP_W, y, HELP_W, 20)
                 .tooltip(Component.literal("Ver los modelos que tiene el servicio y elegir uno.")).build());
         y += ROW + 2;
@@ -219,10 +218,10 @@ public class ConfigScreen extends BaseScreen {
     private void openCompare() {
         Config cfg = Config.get();
         cfg.save();
-        minecraft.setScreen(new CompareScreen(this, -1, o -> CompareScreen.apply(o, () -> {
+        Mc.setScreen(new CompareScreen(this, -1, o -> CompareScreen.apply(o, () -> {
             TraductorES.LOG.info("[Traductor ES] Panel: elegido en «¿Cuál conviene?»: {} · {}", o.name(), cfg.model);
             testResult = Component.literal(o.name() + ": " + o.note()).withStyle(ChatFormatting.YELLOW);
-            minecraft.setScreen(this);
+            Mc.setScreen(this);
         })));
     }
 
@@ -271,11 +270,11 @@ public class ConfigScreen extends BaseScreen {
                         + "Solo se bajan los mods que tenés instalados; ahorra cupo y tiempo.");
         y += ROW + 4;
         EditBox batch = field(fieldX, y, 40, String.valueOf(cfg.batchSize), 3, s -> cfg.batchSize = parsePositive(s, cfg.batchSize));
-        batch.setFilter(s -> s.chars().allMatch(Character::isDigit));
+        Widgets.digitsOnly(batch);
         Widgets.tooltip(batch, Component.literal("Cuántos textos se mandan juntos a la IA. Si ves «respuesta cortada», bajalo a 10."));
         EditBox parallel = field(innerX + innerW - 40, y, 40, String.valueOf(cfg.parallelRequests), 2,
                 s -> cfg.parallelRequests = Math.min(16, parsePositive(s, cfg.parallelRequests)));
-        parallel.setFilter(s -> s.chars().allMatch(Character::isDigit));
+        Widgets.digitsOnly(parallel);
         Widgets.tooltip(parallel, Component.literal("Peticiones al mismo tiempo. 1 para una IA en tu PC; 2 a 4 en la nube."));
     }
 
@@ -292,12 +291,12 @@ public class ConfigScreen extends BaseScreen {
                 report(Component.literal("Elegí un idioma español en Opciones → Idioma.").withStyle(ChatFormatting.YELLOW));
                 return;
             }
-            minecraft.setScreen(new ShareScreen(this, target));
+            Mc.setScreen(new ShareScreen(this, target));
         }).bounds(x1 + 90, by1, 86, 20).tooltip(Component.literal(
                 "Mandar lo que tradujiste al repo de la comunidad, para que otros jugadores no tengan que traducirlo.")).build());
         addRenderableWidget(Widgets.button(Component.literal("Abrir editor"), b -> {
             Config.get().save();
-            minecraft.setScreen(new CorrectionScreen(this, ""));
+            Mc.setScreen(new CorrectionScreen(this, ""));
         }).bounds(x2 + 6, by1, 96, 20).build());
         addRenderableWidget(Widgets.button(Component.literal("Rehacer…"), b -> {
             Config.get().save();
@@ -306,16 +305,16 @@ public class ConfigScreen extends BaseScreen {
                 report(Component.literal("Elegí un idioma español en Opciones → Idioma.").withStyle(ChatFormatting.YELLOW));
                 return;
             }
-            minecraft.setScreen(new RedoScreen(this, target));
+            Mc.setScreen(new RedoScreen(this, target));
         }).bounds(x2 + 106, by1, 70, 20)
                 .tooltip(Component.literal("Volver a traducir todo lo que hizo un modelo (si tradujo mal).")).build());
-        addRenderableWidget(Widgets.button(Component.literal("Ver informe"), b -> Util.getPlatform().openFile(Config.DIR.resolve("informe.txt").toFile()))
+        addRenderableWidget(Widgets.button(Component.literal("Ver informe"), b -> Mc.openPath(Config.DIR.resolve("informe.txt")))
                 .bounds(x1 + 6, by2, 86, 20).build());
-        addRenderableWidget(Widgets.button(Component.literal("Abrir carpeta"), b -> Util.getPlatform().openFile(Config.DIR.toFile()))
+        addRenderableWidget(Widgets.button(Component.literal("Abrir carpeta"), b -> Mc.openPath(Config.DIR))
                 .bounds(x2 + 6, by2, 86, 20).build());
         addRenderableWidget(Widgets.button(Component.literal("Asistente"), b -> {
             Config.get().save();
-            minecraft.setScreen(new WizardScreen(this));
+            Mc.setScreen(new WizardScreen(this));
         }).bounds(x2 + 96, by2, 64, 20).build());
     }
 
@@ -352,8 +351,7 @@ public class ConfigScreen extends BaseScreen {
 
     /** Muestra la clave como •••• (que no quede en capturas ni en streams). */
     static void hideSecret(EditBox box) {
-        box.setFormatter((text, offset) -> net.minecraft.util.FormattedCharSequence.forward(
-                "•".repeat(text.length()), net.minecraft.network.chat.Style.EMPTY));
+        Widgets.masked(box);
     }
 
     private Component targetLabel(Config cfg) {
@@ -376,7 +374,7 @@ public class ConfigScreen extends BaseScreen {
 
     private void openGuide() {
         Config.get().save();
-        minecraft.setScreen(new GuideScreen(this));
+        Mc.setScreen(new GuideScreen(this));
     }
 
     /** Pasa a otro servicio y completa URL, modelo y peticiones simultáneas. La clave de relleno se vacía en la nube. */
@@ -424,7 +422,7 @@ public class ConfigScreen extends BaseScreen {
     private void openHelpPage() {
         Preset p = Preset.fromUrl(Config.get().apiUrl);
         if (p.helpUrl == null) return;
-        Util.getPlatform().openUri(p.helpUrl);
+        Mc.openUri(p.helpUrl);
         report(Component.literal(p.isCloud()
                 ? "Se abrió " + p.helpUrl + " en el navegador. Creá la clave, copiala (se muestra una sola vez) y pegala en Clave."
                 : "Se abrió " + p.helpUrl + " en el navegador para descargar " + p.label.replace(" (en tu PC)", "") + ".")
@@ -843,6 +841,6 @@ public class ConfigScreen extends BaseScreen {
     @Override
     public void onClose() {
         Config.get().save();
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 }

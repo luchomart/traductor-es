@@ -138,7 +138,7 @@ public class ModelSelectScreen extends BaseScreen {
             parent.report(Component.literal("Ojo: «" + m + "» no conviene para traducir al español (" + weak
                     + "). Si traduce mal, en Herramientas → «Rehacer» se vuelve a traducir lo que hizo.").withStyle(net.minecraft.ChatFormatting.GOLD));
         }
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     @Override
@@ -163,6 +163,6 @@ public class ModelSelectScreen extends BaseScreen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 }

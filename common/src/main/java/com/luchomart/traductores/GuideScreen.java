@@ -238,7 +238,7 @@ public class GuideScreen extends BaseScreen {
 
     @Override
     public void onClose() {
-        Minecraft.getInstance().setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     /** Entrada del índice: sin relieve; la elegida, en amarillo con una barra dorada a la izquierda. */

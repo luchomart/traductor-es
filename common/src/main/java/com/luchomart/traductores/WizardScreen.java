@@ -1,7 +1,6 @@
 package com.luchomart.traductores;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -132,10 +131,10 @@ public class WizardScreen extends BaseScreen {
     /** Abre "¿Cuál conviene?"; al elegir una opción, la aplica y vuelve al paso 2 a comprobarla. */
     private void openCompare() {
         Estimator.Result r = estimate;
-        minecraft.setScreen(new CompareScreen(this, r == null ? -1 : r.texts(), o -> {
+        Mc.setScreen(new CompareScreen(this, r == null ? -1 : r.texts(), o -> {
             choose(o.preset().isCloud() ? Mode.CLOUD : Mode.LOCAL);
             CompareScreen.apply(o, () -> {
-                minecraft.setScreen(this);
+                Mc.setScreen(this);
                 goTo(2);
             });
         }));
@@ -250,7 +249,7 @@ public class WizardScreen extends BaseScreen {
             addRenderableWidget(key);
             addRenderableWidget(Widgets.button(Component.literal("Conseguir"), b -> {
                 Preset p = Preset.fromUrl(cfg.apiUrl);
-                if (p.helpUrl != null) Util.getPlatform().openUri(p.helpUrl);
+                if (p.helpUrl != null) Mc.openUri(p.helpUrl);
             }).bounds(fx + fw - 80, y, 80, 20).build());
             y += 30;
         }
@@ -356,7 +355,7 @@ public class WizardScreen extends BaseScreen {
         } else {
             cLang.set(Status.FAIL, "El juego no está en español", "elegí cualquier español en el idioma del juego");
         }
-        cLang.action("Cambiar", () -> mc.setScreen(Platform.languageScreen(this)));
+        cLang.action("Cambiar", () -> Mc.setScreen(Platform.languageScreen(this)));
 
         Preset preset = Preset.fromUrl(cfg.apiUrl);
         Thread t = new Thread(() -> {
@@ -406,7 +405,7 @@ public class WizardScreen extends BaseScreen {
         boolean cloud = preset.isCloud();
         if (cloud && cfg.apiKey.isBlank()) {
             cAi.set(Status.FAIL, "Falta la clave de " + preset.label.replace(" (nube)", ""), "creala con «Conseguir» y pegala arriba");
-            cAi.action("Conseguir", () -> Util.getPlatform().openUri(preset.helpUrl));
+            cAi.action("Conseguir", () -> Mc.openUri(preset.helpUrl));
             cModel.set(Status.PENDING, "Modelo", "primero tiene que responder la IA");
             return;
         }
@@ -489,7 +488,7 @@ public class WizardScreen extends BaseScreen {
     private void failAi(Preset preset, Exception e) {
         Traductor.setConnection(Traductor.Connection.FAIL, LlmClient.describe(e));
         cAi.set(Status.FAIL, preset.isCloud() ? "La IA no responde" : "Ollama no responde", LlmClient.describe(e));
-        if (preset.helpUrl != null) cAi.action(preset.isCloud() ? "Conseguir" : "Descargar", () -> Util.getPlatform().openUri(preset.helpUrl));
+        if (preset.helpUrl != null) cAi.action(preset.isCloud() ? "Conseguir" : "Descargar", () -> Mc.openUri(preset.helpUrl));
         cModel.set(Status.PENDING, "Modelo", "primero tiene que responder la IA");
     }
 
@@ -497,7 +496,7 @@ public class WizardScreen extends BaseScreen {
         Traductor.wizardDismissed = true;
         restoreMode();
         Config.get().save();
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     private void neverAgain() {
@@ -505,7 +504,7 @@ public class WizardScreen extends BaseScreen {
         restoreMode();
         cfg.showWizard = false;
         cfg.save();
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
     }
 
     /** Sale sin «Empezar»: el modo vuelve a ser el de antes (si no, quedaba "con IA" sin ninguna IA comprobada). */
@@ -523,7 +522,7 @@ public class WizardScreen extends BaseScreen {
         cfg.save();
         if (cfg.communityOnly) TraductorES.LOG.info("[Traductor ES] Asistente completado: solo comunidad");
         else TraductorES.LOG.info("[Traductor ES] Asistente completado: {} · {}", Preset.fromUrl(cfg.apiUrl).label, cfg.model);
-        minecraft.setScreen(parent);
+        Mc.setScreen(parent);
         Traductor.start();
     }
 

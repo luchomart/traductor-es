@@ -1,5 +1,9 @@
 package com.luchomart.traductores;
 
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -36,6 +40,21 @@ public final class Widgets {
 
     static Component hintOf(EditBox box) {
         return HINTS.get(box);
+    }
+
+    /** Solo deja escribir números. */
+    public static void digitsOnly(EditBox box) {
+        box.setFilter(s -> s.chars().allMatch(Character::isDigit));
+    }
+
+    /** Muestra el texto como •••• (claves). */
+    public static void masked(EditBox box) {
+        box.setFormatter((text, offset) -> FormattedCharSequence.forward("•".repeat(text.length()), Style.EMPTY));
+    }
+
+    /** Cuadro de texto de varias líneas. */
+    public static MultiLineEditBox multiline(Font font, int x, int y, int w, int h, Component placeholder, Component message) {
+        return new MultiLineEditBox(font, x, y, w, h, placeholder, message);
     }
 
     public static final class Builder {

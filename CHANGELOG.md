@@ -1,14 +1,18 @@
 # Changelog
 
-## 1.8.0 (sin publicar)
+## 1.7.1
 
 **English**
 - **Ores named like the game does.** Mod ores ("Lead Ore", "Tin Ore"…) now use the same word as Minecraft's official translation for your variant: "Mineral de" in es_ar and es_mx, "Mena de" in es_es. Before, the AI mixed both. Already translated texts don't change: use *Reemplazar…* in the editor.
 - **Fewer mix-ups with words that mean two things.** "Lead", "Power", "Target", "Wither", "Punch" and "Flame" alone no longer force Minecraft's translation (soga, poder, diana…): "Lead Ore" was coming out as "Mineral de soga" instead of "Mineral de plomo", and tech mods' "power" as "poder" instead of "energía".
+- **Sharing your corrections, complete.** Texts you translate by hand in the editor's **Faltan** tab (community only mode) are now sent too in *Herramientas → Compartir…*; before, only corrections of texts already in your cache were.
+- **Fixes:** FTB Quests texts with line breaks no longer get an extra backslash after each pass; books of excluded mods are no longer translated or counted; saving settings in one modpack no longer erases a shared key loaded in another; the cache and settings are saved more safely (no half-written files).
 
 **Español**
 - **Los minerales, como en el juego.** Los minerales de los mods ("Lead Ore", "Tin Ore"…) usan la misma palabra que la traducción oficial de Minecraft en tu variante: "Mineral de" en es_ar y es_mx, "Mena de" en es_es. Antes la IA mezclaba las dos. Lo ya traducido no cambia: usá *Reemplazar…* en el editor.
 - **Menos confusiones con palabras de dos significados.** "Lead", "Power", "Target", "Wither", "Punch" y "Flame" solas ya no obligan a usar la traducción de Minecraft (soga, poder, diana…): "Lead Ore" salía "Mineral de soga" en vez de "Mineral de plomo", y la "power" de los mods técnicos, "poder" en vez de "energía".
+- **Compartir tus correcciones, completo.** Lo que traducís a mano en la pestaña **Faltan** del editor (modo solo comunidad) ahora también se manda en *Herramientas → Compartir…*; antes solo iban las correcciones de textos que ya estaban en tu caché.
+- **Arreglos:** las misiones de FTB Quests con saltos de línea ya no suman una barra en cada pasada; los libros de los mods excluidos ya no se traducen ni se cuentan; guardar la configuración en un modpack ya no borra una clave compartida cargada en otro; el caché y la configuración se guardan de forma más segura (sin archivos a medio escribir).
 
 ## 1.7.0
 

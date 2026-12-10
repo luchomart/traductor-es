@@ -60,4 +60,5 @@ Para las otras versiones no hay instancia: se prueban en `run/`.
 - Versión nueva: armar su `run/` copiando `config.json` (Ollama, `shareKeys: false`) y `options.txt` (`es_es`) de `fabric-26.3/run/`; con el caché vacío la primera pasada traduce de verdad.
 - `javap` de versiones con mappings de Mojang (1.21.x): usar `~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/<versión>-loom.mappings…jar`, no el `-intermediary`.
 - NeoForge 26.x: en `neoforge.mods.toml` va `iconFile`/`iconBlur`; con `logoFile` sale un cartel al abrir que frena el juego antes del menú (y la pasada automática no arranca).
+- Probar cómo traduce la IA sin el juego: un main en el paquete `com.luchomart.traductores` que arme `Glossary.addVanilla` + `Prompts.withGlossary` con los idiomas oficiales (`en_us` del jar de Loom con `bsdtar -xOf … assets/minecraft/lang/en_us.json`; `es_*` en `~/.local/share/PrismLauncher/assets`, por hash de `indexes/5.json`) y mandarlo a Ollama como `LlmClient` (JSON clave→texto). Hacer dos vueltas.
 - Al esperar el log de `run/`, no buscar «Error»: el narrador siempre falla en desarrollo («Error while loading the narrator»).

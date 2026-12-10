@@ -38,6 +38,7 @@ que ya traían chino (142 en FTB OceanBlock 2).
 | Envío a la comunidad | Contenido dentro del árbol del commit, en tandas de ~1 MB (no un blob por archivo), y en un hilo que no depende de la pantalla, con aviso al terminar. 2026-11-17. |
 | Publicar 1.7.0 (2026-12-09) | Todo junto (1.6.1 + 26.3 + 1.21.11 + Forge 1.19.2) en vez de una subida por versión nueva: una sola tanda de jars, descripción y release. |
 | Capa de interfaz por familia (2026-12-09) | Una carpeta por familia de versiones (`common-modern`, `common-1.21.11`, `common-26`, la de 1.19.2) aunque se repitan archivos chicos, en vez de partirlas en piezas compartidas: más simple de seguir. |
+| Glosario oficial (2026-12-09) | Se usa el de Minecraft de la variante, con dos ajustes: «Ore» entra con la palabra oficial («Mineral» en es_ar/es_mx, «Mena» en es_es) y las palabras de una sola con dos significados (`Glossary.AMBIGUOUS`: Lead, Power, Target, Wither, Punch, Flame) no entran solas. Lista corta a mano antes que reglas automáticas. |
 
 ## Pruebas de modelos locales (2026-10-13)
 300 textos reales de OceanBlock, el mismo pedido que hace el mod, en una RX 6700 XT 12 GB:

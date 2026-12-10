@@ -384,6 +384,7 @@ public class TranslationJob implements Runnable {
             if (Platform.readsDataBooks()) {
                 allBooks.addAll(Books.scanDataBooks(jarBooks, target, cfg.useSpanishVariants ? fallbacks : List.of()));
             }
+            allBooks.removeIf(b -> excluded.contains(b.ns)); // un mod excluido queda en inglés, libros incluidos
         }
         prepareShared(all.keySet(), excluded, allBooks);
 
@@ -1328,10 +1329,13 @@ public class TranslationJob implements Runnable {
 
     private synchronized void accept(Item it, String translation) {
         translation = caps.apply(it.text, translation);
+        // "Sin cambios a propósito" solo si se reintentó: con el reintento apagado, nadie confirmó que fuera un nombre
+        // propio, y marcarlo impediría reintentarlo si después se prende la opción.
+        boolean confirmed = cfg.retryUnchanged && Validator.looksUntranslated(it.text, translation);
         for (Target t : it.targets) {
             failureLog.succeeded(t.ns(), t.key());
             String model = lastUsedModel.get();
-            cache.put(t.ns(), t.key(), it.text, translation, Validator.looksUntranslated(it.text, translation), model != null ? model : cfg.model);
+            cache.put(t.ns(), t.key(), it.text, translation, confirmed, model != null ? model : cfg.model);
             output.computeIfAbsent(t.ns(), k -> new TreeMap<>()).put(t.key(), translation);
             if (it.isName) glossary.addModName(t.ns(), t.key(), it.text, translation);
         }

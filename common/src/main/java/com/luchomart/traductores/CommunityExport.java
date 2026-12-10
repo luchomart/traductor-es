@@ -86,24 +86,47 @@ public final class CommunityExport {
      * @param target      variante con la que juega
      */
     public static Result build(Path cacheRoot, Path sharedDir, Map<String, Map<String, String>> corrections, String target) throws IOException {
+        return build(cacheRoot, sharedDir, corrections, Map.of(), target);
+    }
+
+    /**
+     * @param originals namespace → clave → inglés de textos que no están en el caché (los que faltaban o venían de la
+     *                  comunidad, ver {@link MissingTexts} y {@link CommunityUsed}): sin esto, sus correcciones no se
+     *                  podrían compartir, porque el inglés de una corrección sale del caché.
+     */
+    public static Result build(Path cacheRoot, Path sharedDir, Map<String, Map<String, String>> corrections,
+                               Map<String, Map<String, String>> originals, String target) throws IOException {
         Map<String, String> files = new TreeMap<>();
         Map<String, int[]> addedPerFile = new TreeMap<>();
-        if (!Files.isDirectory(cacheRoot)) return new Result(files, addedPerFile);
-        List<Path> variantDirs;
-        try (Stream<Path> s = Files.list(cacheRoot)) {
-            variantDirs = s.filter(p -> Files.isDirectory(p) && VARIANTS.contains(p.getFileName().toString())).sorted().toList();
-        }
-        for (Path vdir : variantDirs) {
-            String variant = vdir.getFileName().toString();
-            List<Path> cacheFiles;
-            try (Stream<Path> s = Files.list(vdir)) {
-                cacheFiles = s.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
+        // Variante → archivos del caché por nombre ("ae2.json"). La de destino suma los mods que solo tienen correcciones
+        // (en el modo solo comunidad puede no haber ningún caché).
+        Map<String, Map<String, Path>> byVariant = new TreeMap<>();
+        if (Files.isDirectory(cacheRoot)) {
+            List<Path> variantDirs;
+            try (Stream<Path> s = Files.list(cacheRoot)) {
+                variantDirs = s.filter(p -> Files.isDirectory(p) && VARIANTS.contains(p.getFileName().toString())).toList();
             }
-            for (Path f : cacheFiles) {
-                String name = f.getFileName().toString();
+            for (Path vdir : variantDirs) {
+                Map<String, Path> names = byVariant.computeIfAbsent(vdir.getFileName().toString(), k -> new TreeMap<>());
+                try (Stream<Path> s = Files.list(vdir)) {
+                    s.filter(p -> p.getFileName().toString().endsWith(".json")).forEach(p -> names.put(p.getFileName().toString(), p));
+                }
+            }
+        }
+        if (VARIANTS.contains(target)) {
+            for (String ns : corrections.keySet()) {
+                if (!corrections.get(ns).isEmpty()) {
+                    byVariant.computeIfAbsent(target, k -> new TreeMap<>()).putIfAbsent(ns.replace("/", "__") + ".json", null);
+                }
+            }
+        }
+        for (Map.Entry<String, Map<String, Path>> v : byVariant.entrySet()) {
+            String variant = v.getKey();
+            for (Map.Entry<String, Path> nameAndFile : v.getValue().entrySet()) {
+                String name = nameAndFile.getKey();
                 if (EXCLUDED.stream().anyMatch(name::startsWith)) continue;
                 String ns = name.substring(0, name.length() - ".json".length()).replace("__", "/");
-                JsonObject cache = readObject(f);
+                JsonObject cache = nameAndFile.getValue() == null ? new JsonObject() : readObject(nameAndFile.getValue());
                 if (cache == null) continue;
 
                 Map<String, String> revised = new TreeMap<>(), ai = new TreeMap<>();
@@ -115,9 +138,11 @@ public final class CommunityExport {
                 }
                 int[] added = new int[2]; // [ia, revisadas]
                 Map<String, String> corr = variant.equals(target) ? corrections.getOrDefault(ns, Map.of()) : Map.of();
-                // Primero las correcciones (revisadas): el inglés sale del caché.
+                Map<String, String> known = originals.getOrDefault(ns, Map.of());
+                // Primero las correcciones (revisadas): el inglés sale del caché o, si no pasó por la IA, de lo anotado.
                 for (Map.Entry<String, String> c : corr.entrySet()) {
                     String english = original(cache, c.getKey());
+                    if (english == null) english = known.get(c.getKey());
                     if (english != null) add(revised, ai, english, c.getValue(), true, added);
                 }
                 for (Map.Entry<String, JsonElement> e : cache.entrySet()) {

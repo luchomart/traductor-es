@@ -39,6 +39,20 @@ public final class Shared {
      * Guarda las claves de este modpack: las escritas se suman, las borradas a propósito se sacan. Devuelve si
      * quedaron guardadas (si no, quien llama las conserva en su propio archivo para no perderlas).
      */
+    /**
+     * Las claves de este modpack distintas de las que había en ~/.traductor_es la última vez que se leyó ({@code known}):
+     * solo esas se mandan a {@link #saveKeys}. Una vacía que ya estaba vacía no va: si no, un modpack abierto desde
+     * antes borraría la clave que se cargó en otro. Sin {@code known} (nunca se leyó), solo las escritas.
+     */
+    static Map<String, String> changedKeys(Map<String, String> local, Map<String, String> known) {
+        Map<String, String> out = new TreeMap<>();
+        local.forEach((service, key) -> {
+            String v = key == null ? "" : key.trim();
+            if (known == null ? !v.isEmpty() : !v.equals(known.getOrDefault(service, ""))) out.put(service, v);
+        });
+        return out;
+    }
+
     static synchronized boolean saveKeys(Map<String, String> local) {
         Map<String, String> all = loadKeys();
         boolean changed = false;

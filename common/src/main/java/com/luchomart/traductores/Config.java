@@ -105,8 +105,13 @@ public class Config {
      * de camino (sigue con lo que tenía al empezar; lo nuevo se usa en la próxima).
      */
     public Config snapshot() {
-        return GSON.fromJson(GSON.toJson(this), Config.class);
+        Config c = GSON.fromJson(GSON.toJson(this), Config.class);
+        c.knownSharedKeys = knownSharedKeys == null ? null : new java.util.HashMap<>(knownSharedKeys);
+        return c;
     }
+
+    /** Lo que había en ~/.traductor_es la última vez que se leyó o escribió (no va a config.json). */
+    private transient Map<String, String> knownSharedKeys;
 
     public static Config get() {
         if (instance == null) instance = load();
@@ -130,15 +135,23 @@ public class Config {
         return cfg;
     }
 
-    public void save() {
+    /** Sincronizado: el cambio automático de modelo guarda desde los hilos de las peticiones y el panel, desde el juego. */
+    public synchronized void save() {
         // La clave escrita queda guardada para su servicio.
         Preset p = Preset.fromUrl(apiUrl);
         if (p.isCloud()) apiKeys.put(p.name(), apiKey);
         // Con claves compartidas, viven solo en ~/.traductor_es: config.json queda sin claves, porque muchos
         // creadores de modpacks exportan la carpeta config entera (y la clave viajaría con el modpack).
-        boolean keysElsewhere = shareKeys && Shared.saveKeys(apiKeys);
+        Map<String, String> changed = Shared.changedKeys(apiKeys, knownSharedKeys);
+        boolean keysElsewhere = shareKeys && Shared.saveKeys(changed);
+        if (keysElsewhere) {
+            if (knownSharedKeys == null) knownSharedKeys = new java.util.HashMap<>();
+            changed.forEach((service, key) -> {
+                if (key.isEmpty()) knownSharedKeys.remove(service);
+                else knownSharedKeys.put(service, key);
+            });
+        }
         try {
-            Files.createDirectories(DIR);
             com.google.gson.JsonObject json = GSON.toJsonTree(this).getAsJsonObject();
             Boolean heldMode = heldCommunityOnly, heldShared = heldUseShared;
             if (heldMode != null && heldShared != null) {
@@ -149,7 +162,7 @@ public class Config {
                 json.addProperty("apiKey", "");
                 json.add("apiKeys", new com.google.gson.JsonObject());
             }
-            Files.writeString(FILE, GSON.toJson(json), StandardCharsets.UTF_8);
+            JsonFiles.writeAtomic(FILE, GSON.toJson(json));
         } catch (IOException e) {
             TraductorES.LOG.error("[Traductor ES] No se pudo guardar config.json", e);
         }
@@ -179,6 +192,7 @@ public class Config {
     /** Trae las claves compartidas por los otros modpacks (mandan las compartidas: son las más recientes). */
     public void pullSharedKeys() {
         Map<String, String> shared = Shared.loadKeys();
+        knownSharedKeys = new java.util.HashMap<>(shared);
         if (shared.isEmpty()) return;
         apiKeys.putAll(shared);
         Preset p = Preset.fromUrl(apiUrl);

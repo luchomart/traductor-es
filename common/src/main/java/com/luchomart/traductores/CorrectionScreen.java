@@ -382,16 +382,18 @@ public class CorrectionScreen extends BaseScreen {
 
     /** Guarda los reemplazos como correcciones, en una sola escritura, y los aplica una vez. */
     private void applyReplace(List<BulkReplace.Change> changes, Map<String, Entry> byKey) {
-        Map<String, String> out = new java.util.LinkedHashMap<>();
+        Map<String, String> out = new java.util.LinkedHashMap<>(), originals = new java.util.HashMap<>();
         boolean quests = false;
         for (BulkReplace.Change c : changes) {
             BulkReplace.Target t = c.target();
+            if (!t.original().isEmpty()) originals.put(t.ns() + ":" + t.key(), t.original());
             // Si quedó igual a la de base, no hace falta corrección.
             out.put(t.ns() + ":" + t.key(), c.after().equals(t.base()) ? null : c.after());
             quests |= t.ns().equals(FtbQuests.NS);
         }
         try {
             Corrections.putAll(out);
+            Corrections.rememberOriginals(originals);
         } catch (Exception ex) {
             status = null;
             Mc.setScreen(this);
@@ -609,7 +611,10 @@ public class CorrectionScreen extends BaseScreen {
             // y guardarlo es la forma de marcarlo como traducido (y de poder compartirlo).
             boolean backToBase = text.equals(e.ai) && e.origin != Origin.MISSING;
             if (backToBase) Corrections.remove(e.ns, e.key);
-            else Corrections.put(e.ns, e.key, text);
+            else {
+                Corrections.put(e.ns, e.key, text);
+                if (!e.original.isEmpty()) Corrections.rememberOriginals(Map.of(e.ns + ":" + e.key, e.original));
+            }
             e.setCorrected(backToBase ? null : text);
             TraductorES.LOG.info("[Traductor ES] Corrección guardada: {}:{}", e.ns, e.key);
             if (next != null) {

@@ -210,10 +210,8 @@ public class TranslationCache {
         for (String ns : new HashSet<>(dirty)) {
             dirty.remove(ns);
             try {
-                Files.createDirectories(dir);
-                Path f = fileFor(ns), tmp = f.resolveSibling(f.getFileName() + ".tmp");
-                Files.writeString(tmp, GSON.toJson(new TreeMap<>(namespace(ns))), StandardCharsets.UTF_8);
-                Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                // Al cerrar el juego, el hilo principal y el de la traducción pueden guardar el mismo archivo a la vez.
+                JsonFiles.writeAtomic(fileFor(ns), GSON.toJson(new TreeMap<>(namespace(ns))));
             } catch (IOException e) {
                 dirty.add(ns);
                 TraductorES.LOG.error("[Traductor ES] No se pudo guardar el caché de {}", ns, e);

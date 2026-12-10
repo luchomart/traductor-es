@@ -470,8 +470,19 @@ public final class FtbQuests {
         return sb.append("}\n").toString();
     }
 
+    /**
+     * Al leer, "\n" (y \t, \r, \f, \b) queda como barra + letra; acá se escribe igual, sin doblar la barra: si no,
+     * FTB Quests lee "\\n" y muestra «\n» en la misión en vez del salto de línea.
+     */
     private static String quote(String s) {
-        return '"' + s.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
+        StringBuilder sb = new StringBuilder(s.length() + 2).append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '\\' && i + 1 < s.length() && "ntrfb".indexOf(s.charAt(i + 1)) >= 0) sb.append(c).append(s.charAt(++i));
+            else if (c == '\\' || c == '"') sb.append('\\').append(c);
+            else sb.append(c);
+        }
+        return sb.append('"').toString();
     }
 
     static String hash(String s) {

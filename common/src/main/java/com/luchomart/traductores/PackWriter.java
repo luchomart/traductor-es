@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Stream;
@@ -56,10 +55,7 @@ public final class PackWriter {
             Path file = lang.resolve(target + ".json");
             String json = GSON.toJson(new TreeMap<>(e.getValue()));
             if (Files.exists(file) && Files.readString(file, StandardCharsets.UTF_8).equals(json)) continue;
-            Files.createDirectories(lang);
-            Path tmp = lang.resolve(target + ".json.tmp");
-            Files.writeString(tmp, json, StandardCharsets.UTF_8);
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            JsonFiles.writeAtomic(file, json);
             changed = true;
         }
         try (Stream<Path> dirs = Files.list(assets)) {

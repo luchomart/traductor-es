@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -75,10 +74,7 @@ public final class FailureLog {
     public synchronized void save() {
         if (!dirty) return;
         try {
-            Files.createDirectories(file.getParent());
-            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-            Files.writeString(tmp, GSON.toJson(entries), StandardCharsets.UTF_8);
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            JsonFiles.writeAtomic(file, GSON.toJson(entries));
             dirty = false;
         } catch (IOException e) {
             TraductorES.LOG.error("[Traductor ES] No se pudo guardar {}", file.getFileName(), e);

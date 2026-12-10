@@ -72,6 +72,7 @@ public final class Estimator {
         if (cfg.translateBooks && Platform.readsDataBooks()) {
             books.addAll(Books.scanDataBooks(Books.readJarBooks(mc.gameDirectory.toPath().resolve("mods")), target, variants));
         }
+        books.removeIf(b -> cfg.excludedNamespaces.contains(b.ns)); // como al traducir
         Known known = new Known(new TranslationCache(target), shared(s.lang().keySet(), books, target, variants, cfg, progress), new HashSet<>());
         Set<String> uniqueTexts = new HashSet<>();
         int mods = countLang(s.lang(), target, cfg, known, uniqueTexts);

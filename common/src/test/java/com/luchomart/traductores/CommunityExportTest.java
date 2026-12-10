@@ -43,6 +43,21 @@ class CommunityExportTest {
     }
 
     @Test
+    void lasCorreccionesDeTextosQueNoEstanEnElCacheTambienSeComparten() throws IOException {
+        // Modo solo comunidad: nunca se usó la IA, así que no hay ningún caché. El inglés sale de lo anotado.
+        write(shared().resolve("es_ar/modmenu.json"), "{\"revisadas\": {}, \"ia\": {\"Mods\": \"Mods\"}}");
+        Map<String, Map<String, String>> corr = Map.of("modmenu", Map.of("modmenu.title", "Lista de mods"));
+        Map<String, Map<String, String>> originals = Map.of("modmenu", Map.of("modmenu.title", "Mod List"));
+
+        assertTrue(CommunityExport.build(cache(), shared(), corr, "es_ar").isEmpty(), "sin el inglés no hay qué compartir");
+        CommunityExport.Result r = CommunityExport.build(cache(), shared(), corr, originals, "es_ar");
+        assertEquals(1, r.newRevised());
+        String mm = r.files().get("es_ar/modmenu.json");
+        assertTrue(mm.contains("\"Mod List\": \"Lista de mods\""), mm);
+        assertTrue(mm.contains("\"Mods\": \"Mods\""), "lo que ya estaba en el repo se conserva");
+    }
+
+    @Test
     void lasCorreccionesVanComoRevisadasSoloEnLaVarianteDeDestino() throws IOException {
         write(cache().resolve("es_ar/ae2.json"), "{\"k\": {\"o\": \"Charged Quartz Ore\", \"t\": \"Mena de cuarzo\"}}");
         write(cache().resolve("es_es/ae2.json"), "{\"k\": {\"o\": \"Charged Quartz Ore\", \"t\": \"Mena de cuarzo\"}}");

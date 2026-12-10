@@ -55,9 +55,44 @@ public final class Corrections {
     }
 
     private static void save(Map<String, String> all) throws java.io.IOException {
-        Path tmp = FILE.resolveSibling("correcciones.json.tmp");
-        Files.writeString(tmp, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(all), StandardCharsets.UTF_8);
-        Files.move(tmp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        JsonFiles.writeAtomic(FILE, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(all));
+    }
+
+    /**
+     * El inglés de cada corrección guardada desde el editor ({"namespace:clave": "inglés"}). Hace falta para compartirla:
+     * un texto que faltaba o venía de la comunidad no está en el caché, y en la pasada siguiente deja de figurar como faltante.
+     */
+    static final Path ORIGINALS = Config.DIR.resolve("correcciones-originales.json");
+
+    /** Anota el inglés de varias correcciones ("namespace:clave" → inglés). */
+    public static void rememberOriginals(Map<String, String> originals) throws java.io.IOException {
+        if (originals.isEmpty()) return;
+        Map<String, String> all = new java.util.TreeMap<>(readMap(ORIGINALS));
+        if (!all.entrySet().containsAll(originals.entrySet())) {
+            all.putAll(originals);
+            JsonFiles.writeAtomic(ORIGINALS, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(all));
+        }
+    }
+
+    /** namespace → clave → inglés de lo anotado con {@link #rememberOriginals}. */
+    public static Map<String, Map<String, String>> originals() {
+        Map<String, Map<String, String>> out = new HashMap<>();
+        readMap(ORIGINALS).forEach((k, en) -> {
+            int i = k.indexOf(':');
+            if (i > 0 && en != null) out.computeIfAbsent(k.substring(0, i), x -> new HashMap<>()).put(k.substring(i + 1), en);
+        });
+        return out;
+    }
+
+    private static Map<String, String> readMap(Path file) {
+        if (!Files.exists(file)) return Map.of();
+        try {
+            Map<String, String> m = new Gson().fromJson(Files.readString(file, StandardCharsets.UTF_8),
+                    new TypeToken<LinkedHashMap<String, String>>() {}.getType());
+            return m == null ? Map.of() : m;
+        } catch (Exception e) {
+            return Map.of();
+        }
     }
 
     /** namespace → clave → texto corregido. */

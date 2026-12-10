@@ -79,14 +79,32 @@ public class ShareScreen extends BaseScreen {
         Path cacheRoot = TranslationCache.ROOT;
         Path sharedDir = Config.DIR.resolve("compartidas");
         try {
-            for (Map.Entry<String, Set<String>> v : namespacesByVariant(cacheRoot).entrySet()) {
+            Map<String, Map<String, String>> corrections = Corrections.load();
+            Map<String, Set<String>> byVariant = namespacesByVariant(cacheRoot);
+            // Los mods que solo tienen correcciones (textos que faltaban): también se baja lo último, para no pisarlo.
+            if (SpanishTarget.CODES.contains(target)) byVariant.computeIfAbsent(target, k -> new HashSet<>()).addAll(corrections.keySet());
+            for (Map.Entry<String, Set<String>> v : byVariant.entrySet()) {
                 new SharedTranslations(sharedDir, v.getKey(), List.of()).update(v.getValue(), SharedTranslations.BASE_URL, SharedTranslations.HTTP);
             }
-            result = CommunityExport.build(cacheRoot, sharedDir, Corrections.load(), target).withoutSent(sent());
+            result = CommunityExport.build(cacheRoot, sharedDir, corrections, originals(sharedDir), target).withoutSent(sent());
             step = Step.READY;
         } catch (IOException e) {
             fail("No se pudieron leer las traducciones: " + e.getMessage());
         }
+    }
+
+    /**
+     * El inglés de los textos que no están en el caché, para poder compartir sus correcciones: lo anotado al guardarlas,
+     * lo que faltaba en la última pasada y lo que vino de la comunidad.
+     */
+    private Map<String, Map<String, String>> originals(Path sharedDir) {
+        Map<String, Map<String, String>> out = new HashMap<>();
+        CommunityUsed.read(CommunityUsed.file(sharedDir, target)).forEach((ns, byKey) ->
+                byKey.forEach((key, e) -> out.computeIfAbsent(ns, k -> new HashMap<>()).put(key, e.o)));
+        MissingTexts.read(MissingTexts.file(sharedDir, target)).forEach((ns, byKey) ->
+                out.computeIfAbsent(ns, k -> new HashMap<>()).putAll(byKey));
+        Corrections.originals().forEach((ns, byKey) -> out.computeIfAbsent(ns, k -> new HashMap<>()).putAll(byKey));
+        return out;
     }
 
     private static Map<String, Set<String>> namespacesByVariant(Path cacheRoot) throws IOException {

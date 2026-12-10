@@ -45,6 +45,13 @@ class FtbQuestsTest {
     }
 
     @Test
+    void conservaLosSaltosDeLineaEscritosComoTexto() {
+        // FTB Quests lee \n como salto: escrito como \\n mostraría «\n» en la misión.
+        String text = "{\n\tq.title: \"Line\\nTwo\"\n\tq.desc: [\"Tab\\there\"]\n}\n";
+        assertEquals(text, FtbQuests.format(FtbQuests.parse(text)));
+    }
+
+    @Test
     void escribirYLeerDaLoMismo() {
         Map<String, Object> m = FtbQuests.parse(SAMPLE);
         assertEquals(m, FtbQuests.parse(FtbQuests.format(m)));

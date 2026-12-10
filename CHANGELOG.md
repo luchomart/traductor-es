@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 (sin publicar)
+
+**English**
+- **Ores named like the game does.** Mod ores ("Lead Ore", "Tin Ore"…) now use the same word as Minecraft's official translation for your variant: "Mineral de" in es_ar and es_mx, "Mena de" in es_es. Before, the AI mixed both. Already translated texts don't change: use *Reemplazar…* in the editor.
+
+**Español**
+- **Los minerales, como en el juego.** Los minerales de los mods ("Lead Ore", "Tin Ore"…) usan la misma palabra que la traducción oficial de Minecraft en tu variante: "Mineral de" en es_ar y es_mx, "Mena de" en es_es. Antes la IA mezclaba las dos. Lo ya traducido no cambia: usá *Reemplazar…* en el editor.
+
 ## 1.7.0
 
 **English**

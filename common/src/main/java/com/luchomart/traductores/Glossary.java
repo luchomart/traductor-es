@@ -23,7 +23,6 @@ import java.util.regex.Pattern;
  * los del usuario (glosario.json), los oficiales de Minecraft, los nombres del mismo mod y los de otros mods.
  */
 public class Glossary {
-    public static final Path USER_FILE = Config.DIR.resolve("glosario.json");
     /** Claves de nombres: item.mod.cosa, block.mod.cosa, entity.mod.cosa… */
     public static final Pattern NAME_KEY = Pattern.compile(
             "^(block|item|entity|fluid|fluid_type|effect|enchantment|biome)\\.[a-z0-9_]+\\.[a-z0-9_]+$");
@@ -49,7 +48,20 @@ public class Glossary {
             String t = es.get(e.getKey());
             if (t != null && NAME_KEY.matcher(e.getKey()).matches()) add(e.getValue(), t, Source.VANILLA, "minecraft");
         }
+        String ore = oreWord(en.get("block.minecraft.iron_ore"), es.get("block.minecraft.iron_ore"));
+        // Con prioridad alta: es corto y, sin esto, los nombres largos lo dejarían fuera del lote.
+        if (ore != null) add("Ore", ore, Source.USER, "");
         sort();
+    }
+
+    /**
+     * La palabra oficial para "Ore" en la variante ("Mineral de hierro" → "Mineral"; en es_es, "Mena").
+     * Sin ella, la IA traduce los minerales de los mods ("Lead Ore") a su gusto y mezcla "Mena" y "Mineral".
+     */
+    static String oreWord(String en, String es) {
+        if (!"Iron Ore".equals(en) || es == null || es.equals(en)) return null;
+        int space = es.indexOf(' ');
+        return space > 0 ? es.substring(0, space) : null;
     }
 
     /** Agrega un nombre de un mod (de su español oficial, de una variante o de una traducción ya hecha). */
@@ -105,15 +117,17 @@ public class Glossary {
     }
 
     private static Map<String, String> loadUser() {
+        // La ruta se arma acá y no en un campo: Config necesita Minecraft y los tests no lo tienen.
+        Path userFile = Config.DIR.resolve("glosario.json");
         try {
-            if (!Files.exists(USER_FILE)) {
+            if (!Files.exists(userFile)) {
                 Files.createDirectories(Config.DIR);
                 Map<String, String> example = new LinkedHashMap<>();
                 example.put("_comentario", "Agrega aquí términos propios: \"Original\": \"Traducción\". Las claves que empiezan con _ se ignoran.");
-                Files.writeString(USER_FILE, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(example), StandardCharsets.UTF_8);
+                Files.writeString(userFile, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(example), StandardCharsets.UTF_8);
                 return Map.of();
             }
-            Map<String, String> m = new Gson().fromJson(Files.readString(USER_FILE, StandardCharsets.UTF_8),
+            Map<String, String> m = new Gson().fromJson(Files.readString(userFile, StandardCharsets.UTF_8),
                     new TypeToken<LinkedHashMap<String, String>>() {}.getType());
             if (m == null) return Map.of();
             m.keySet().removeIf(k -> k.startsWith("_"));

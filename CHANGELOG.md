@@ -4,9 +4,11 @@
 
 **English**
 - **Ores named like the game does.** Mod ores ("Lead Ore", "Tin Ore"…) now use the same word as Minecraft's official translation for your variant: "Mineral de" in es_ar and es_mx, "Mena de" in es_es. Before, the AI mixed both. Already translated texts don't change: use *Reemplazar…* in the editor.
+- **Fewer mix-ups with words that mean two things.** "Lead", "Power", "Target", "Wither", "Punch" and "Flame" alone no longer force Minecraft's translation (soga, poder, diana…): "Lead Ore" was coming out as "Mineral de soga" instead of "Mineral de plomo", and tech mods' "power" as "poder" instead of "energía".
 
 **Español**
 - **Los minerales, como en el juego.** Los minerales de los mods ("Lead Ore", "Tin Ore"…) usan la misma palabra que la traducción oficial de Minecraft en tu variante: "Mineral de" en es_ar y es_mx, "Mena de" en es_es. Antes la IA mezclaba las dos. Lo ya traducido no cambia: usá *Reemplazar…* en el editor.
+- **Menos confusiones con palabras de dos significados.** "Lead", "Power", "Target", "Wither", "Punch" y "Flame" solas ya no obligan a usar la traducción de Minecraft (soga, poder, diana…): "Lead Ore" salía "Mineral de soga" en vez de "Mineral de plomo", y la "power" de los mods técnicos, "poder" en vez de "energía".
 
 ## 1.7.0
 

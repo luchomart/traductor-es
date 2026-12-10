@@ -27,6 +27,12 @@ public class Glossary {
     public static final Pattern NAME_KEY = Pattern.compile(
             "^(block|item|entity|fluid|fluid_type|effect|enchantment|biome)\\.[a-z0-9_]+\\.[a-z0-9_]+$");
     private static final int MAX_TERMS_PER_BATCH = 30;
+    /**
+     * Nombres oficiales de una palabra que en los mods suelen significar otra cosa: "Lead" es la soga y también el plomo
+     * ("Lead Ore" salía "Mineral de soga"), "Power" es un encantamiento y también la energía. Solos no van al glosario;
+     * los nombres largos que los contienen ("Power Rail") sí.
+     */
+    private static final Set<String> AMBIGUOUS = Set.of("lead", "target", "power", "wither", "punch", "flame");
 
     private enum Source { USER, VANILLA, MOD }
 
@@ -46,7 +52,9 @@ public class Glossary {
     public void addVanilla(Map<String, String> en, Map<String, String> es) {
         for (Map.Entry<String, String> e : en.entrySet()) {
             String t = es.get(e.getKey());
-            if (t != null && NAME_KEY.matcher(e.getKey()).matches()) add(e.getValue(), t, Source.VANILLA, "minecraft");
+            if (t == null || !NAME_KEY.matcher(e.getKey()).matches()) continue;
+            if (AMBIGUOUS.contains(e.getValue().toLowerCase(Locale.ROOT))) continue;
+            add(e.getValue(), t, Source.VANILLA, "minecraft");
         }
         String ore = oreWord(en.get("block.minecraft.iron_ore"), es.get("block.minecraft.iron_ore"));
         // Con prioridad alta: es corto y, sin esto, los nombres largos lo dejarían fuera del lote.

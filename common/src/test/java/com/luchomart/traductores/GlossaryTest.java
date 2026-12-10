@@ -31,6 +31,19 @@ class GlossaryTest {
     }
 
     @Test
+    void lasPalabrasAmbiguasNoEntranSolas() {
+        Glossary g = new Glossary();
+        g.addVanilla(Map.of("item.minecraft.lead", "Lead", "block.minecraft.powered_rail", "Powered Rail",
+                        "block.minecraft.target", "Target"),
+                Map.of("item.minecraft.lead", "Soga", "block.minecraft.powered_rail", "Vía propulsora",
+                        "block.minecraft.target", "Diana"));
+        Map<String, String> r = g.relevant(List.of("Lead Ingot", "Powered Rail", "Target entity"), "mod");
+        assertFalse(r.containsKey("Lead"));
+        assertFalse(r.containsKey("Target"));
+        assertEquals("Vía propulsora", r.get("Powered Rail"));
+    }
+
+    @Test
     void sinTraduccionOficialNoAgregaNada() {
         assertNull(Glossary.oreWord("Iron Ore", null));
         assertNull(Glossary.oreWord("Iron Ore", "Iron Ore"));

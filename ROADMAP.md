@@ -2,7 +2,7 @@
 
 ## 📍 Dónde quedamos (actualizado 2026-12-11)
 - **1.7.1 publicada en CurseForge y GitHub (2026-12-10/11)** = 1.7.0 + glosario arreglado + arreglos de la revisión; release `v1.7.1` con tag en `3841bff`. En CurseForge, los **10 jars aprobados y comprobados** (jar, tamaño y versión de cada archivo; la 1.7.0 no se subió allá). Lecciones de la subida: las de 1.21.11 se rechazaron por estar marcadas como 1.21.1; en la fila «NeoForge 1.21.1» se había subido el jar de 1.21.11 (se corrigió la fila a 1.21.11 y se subió el de 1.21.1); a Forge 1.20.1 se le coló la 1.19.2. Por eso `tools/pagina_subida.py` (todos los campos con «Copiar», aviso de una sola versión y comprobar el nombre del jar). Comentario que pidió 26.3, contestado (2026-12-11).
-- **Próximo paso: «Traducir con el juego cerrado»** (plan decidido el 2026-12-11, ver la sección de ese nombre). Va **antes** que Fabric 26.4 (decisión de Luciano). Primero la etapa 0: probar si los launchers dejan vivo un proceso lanzado por el juego.
+- **Próximo paso: «Traducir con el juego cerrado»** (plan completo del 2026-12-11 en la sección de ese nombre: cómo lo vive el jugador, casos raros, cómo funciona y 8 etapas). Va **antes** que Fabric 26.4 (decisión de Luciano). Primero la etapa 0: probar si los launchers (también en la partición de Windows) dejan vivo un proceso lanzado por el juego y si su Java abre una ventana.
 - **Después: Fabric 26.4 como 1.7.1** (decidido 2026-12-11): un solo jar nuevo; los otros 10 no se vuelven a subir. Ojo: pide actualizar Gradle (≥ 9.8) y Loom (1.19.x) en todo el repo; recompilar y probar todos los módulos. Probado el 2026-12-09: el jar de 26.3 no anda en 26.1, 26.2 ni 26.4. **A decidir:** como el modo sin juego se programa antes, el jar de 26.4 saldría de una rama desde el tag `v1.7.1`; quizás es más simple sacar 26.4 dentro de la 1.8.0.
 - **1.8.0:** el modo sin juego + los dos arreglos del glosario para todos los jars: que el mod vuelva a traducir una vez los textos del glosario viejo en el caché de cada jugador (ver «Lo ya traducido, arreglado») y que un nombre corto tomado de otra variante use la palabra de *Ore* de la propia (hoy un jugador de es_es recibe «Mineral de…» de es_ar/es_mx en vez de «Mena de…», ver `SharedTranslations.get`).
 - **Revisión completa (2026-12-10, `/revisar todo`), arreglos que van en la 1.7.1 (154 tests OK, compilan las 10 versiones; probados en run/ el 2026-12-10):** (1) «Compartir» manda las correcciones de textos que no están en el caché (pestaña «Faltan», modo solo comunidad): el editor anota su inglés en `correcciones-originales.json` y Compartir también baja lo último del repo para esos mods; (2) FTB Quests ya no dobla la barra de `\n` al reescribir `lang/<variante>.snbt` (se arregló en `quote`, sin cambiar el caché); (3, 4, 10) caché, `config.json`, correcciones, pack y registro de fallas se guardan con `JsonFiles.writeAtomic`, y `Config.save()` es `synchronized`; (5) un modpack ya no borra una clave compartida cargada en otro (`Shared.changedKeys`: solo se manda lo que cambió); (6) la marca «confirmado sin cambios» solo con el reintento prendido; (7) los libros de mods excluidos no se traducen ni se cuentan. Probado el (1) en `run/` de 1.20.1 (ver «Próximo paso»).
@@ -25,30 +25,52 @@ Publicación: **CurseForge + GitHub**, declarando que el mod se hizo con ayuda d
 (Modrinth no permite proyectos con código mayormente generado por IA desde agosto de 2026.)
 
 ## Traducir con el juego cerrado (plan del 2026-12-11, para la 1.8.0)
-Objetivo: dejar un modpack traduciéndose y cerrar Minecraft (irse a trabajar, jugar otra cosa). **Para la comunidad, no solo para Luciano**: tiene que ser un botón, sin terminal ni instalar nada (la mayoría usa Windows con la app de CurseForge o el launcher oficial, que traen su propio Java escondido: ni el doble clic en un `.jar` es seguro).
+Objetivo: dejar un modpack traduciéndose y cerrar Minecraft (irse a trabajar, jugar otra cosa).
+**Principio: es para la comunidad.** Tiene que funcionar con un toque, sin terminal ni instalar nada, en Windows con la app de CurseForge o el launcher oficial (que traen su propio Java escondido), además de Prism y Linux. Ante la duda, gana lo más simple para el jugador.
 
-**Diseño elegido:**
-- En el panel del mod (y en el aviso de «Traduciendo…»): botón **«Seguir con el juego cerrado»**. Lanza un proceso aparte con **el mismo Java del juego** (`ProcessHandle.current().info().command()`) y el jar del propio mod en el classpath (más el de Gson, que se encuentra con `Gson.class.getProtectionDomain()`).
-- Ese proceso hace la misma pasada que el juego (mismo motor, glosario, validador, cupos, comunidad) y guarda en el **mismo caché**. Al abrir el modpack otra vez: si terminó, el pack se arma al instante sin pedirle nada a la IA y se muestra el resumen; si sigue, el mod avisa «Traduciendo de fondo: N %» y no toca el caché.
-- El mismo programa se puede correr a mano (`java -cp … --instancia <carpeta>`) para servidores o quien use la terminal: sale gratis, pero no es el camino principal.
-- Antes de lanzar, si la IA es local, avisar que jugar otra cosa a la vez compite por la placa de video.
-- No cubre lo que se genera al cargar el juego (KubeJS, CraftTweaker, fichas de REI): lo completa la pasada normal al abrir.
+### Cómo lo vive el jugador (decidido)
+- **Al salir del juego con una traducción a medias**, el mod pregunta: «La traducción va por el 40 % (faltan ~2 h). ¿Seguir traduciendo con el juego cerrado?» → **[Seguir de fondo]** / **[Retomar la próxima vez]**. Así lo descubre cualquiera sin leer la guía.
+- También un botón en el panel y en el aviso de «Traduciendo…», para mandarlo de fondo antes de salir.
+- Cerrar con la X no deja preguntar: opción en la config «Al cerrar con la X: seguir de fondo / retomar la próxima vez».
+- Mientras traduce, una **ventanita** chica: «Traductor ES · StaTech Industry · 45 % · faltan ~1 h» con **[Detener]** (lo hecho queda guardado). Se puede minimizar. Que se vea es parte del diseño: un proceso invisible usando la placa asusta (parece un virus) y no se puede parar.
+- Al terminar, la ventanita **queda abierta** con «¡Listo! Abrí el modpack para verlo» (o el error), hasta que la cierre el jugador.
+- **Al reabrir el mismo modpack mientras traduce afuera**: en el menú se ve «Traduciendo de fondo: 60 %» y un botón **«Traer al juego»** (frena el de fondo y sigue adentro, como siempre). Si lo deja seguir afuera y termina mientras está en el menú, la traducción se aplica sola (recarga de unos segundos, como al guardar una corrección) con un aviso.
+- Casilla **«☐ Apagar la PC al terminar»** en la ventanita (para dejarlo a la noche o al irse a trabajar): viene destildada; al terminar, cuenta regresiva de 60 s con [Cancelar]; **si terminó con error no apaga** (deja el mensaje a la vista). Con el comando de apagado de cada sistema, sin permisos de administrador (`shutdown /s` en Windows, `systemctl poweroff` en Linux, System Events en Mac).
+- Al volver a abrir después de terminado: la pasada normal encuentra todo en el caché y arma el pack sin pedirle nada a la IA.
 
-**Cómo se arma por dentro:**
-- El proceso de fondo **no puede cargar ninguna clase de `net.minecraft`, del loader ni el `Platform` de cada módulo**. Su punto de entrada vive en `common/` (por ejemplo `Background.main`) y recibe por argumentos lo que hoy da `Platform`: carpeta de la instancia, de config, `PACK_FORMAT`, `readsDataBooks`, `readsOldQuests`, variante.
-- `Config.DIR` y `FtbQuests` usan `Platform.configDir()`: pasar a un valor que fija o el `Platform` del juego o `Background.main` (una clase chica, p. ej. `Env`).
-- Una «fuente de archivos» con dos versiones para `LangScanner`, `Books` y `TranslationJob`: la del juego (`ResourceManager`, como ahora) y una que abre los jars de `mods/` (como ya hace `Books.readJarBooks`). Ojo con el orden de prioridad de los packs y con los resource packs activos de la instancia.
-- Los 3 avisos (toasts) de `TranslationJob` pasan por un gancho: en el juego, toast; afuera, una línea en el registro.
-- Traducciones oficiales de Minecraft (para no traducir lo vanilla y armar el glosario): el juego las tiene; afuera se leen de los assets del launcher. Más simple: que el juego las deje guardadas al lanzar el proceso (archivo en la carpeta del mod), así no hay que buscar el launcher.
-- Archivo de bloqueo con el PID y el avance (`fondo.json` en la carpeta del mod): el juego lo lee al abrir; si el PID ya no existe, lo da por muerto. `JsonFiles.writeAtomic` para el avance.
-- Registro propio (`fondo.log`) para diagnosticar sin el juego.
+### Casos raros (decidido)
+- PC apagada o suspendida a mano: es seguro. El proceso muere y lo hecho ya está guardado: afuera no hay juego que cuidar, así que el fondo guarda el caché **después de cada tanda** (no cada minuto) y también al recibir la orden de apagado si el sistema da tiempo y al abrir el modpack sigue desde ahí, como hoy. La ventanita lo avisa de entrada.
+- Sin cupo en la nube: cambia de modelo solo, como en el juego; si no queda ninguno, frena y lo dice («Abrí el modpack mañana para seguir»).
+- **Traducir con la PC apagada: descartado** (2026-12-11). Haría falta otra máquina prendida: un servidor propio (cuesta todos los meses, claves o IA de todos, mantenimiento; ya descartado para Compartir), que cada jugador alquile uno (nadie de la comunidad lo haría) o GitHub Actions (sus reglas prohíben usarlo para algo que no sea compilar o probar el propio proyecto: riesgo de que le cierren la cuenta al jugador). Con Ollama es imposible igual. Lo que más se le parece ya existe: las traducciones de la comunidad. Para no dejar la PC prendida de más: «Apagar la PC al terminar».
+- Errores (Ollama cerrado, sin internet): mensaje claro en la ventanita y `fondo.log` para pedir ayuda.
+- Uno por modpack. Si la IA es local, avisar al lanzarlo que jugar otra cosa (u otro modpack de fondo) compite por la placa de video.
 
-**Forma de trabajar (etapas, cada una probada antes de seguir):**
-0. [ ] **Prueba de launchers** (antes de programar nada en serio): un mod de prueba mínimo que lance un proceso hijo que escriba un archivo cada 10 s, y ver si sobrevive al cerrar el juego en Prism y el launcher oficial (Linux); en Windows (app de CurseForge, launcher oficial), pedir ayuda a la comunidad o probar en una máquina virtual. Si algún launcher lo mata, buscar la salida (p. ej. lanzarlo desacoplado) antes de seguir.
-1. [ ] Separar en `common/` lo que depende del juego (fuente de archivos, avisos, `Env`) **sin cambiar el comportamiento**: tests + dos pasadas en `run/` en una 26.x, una 1.21.x y 1.19.2.
-2. [ ] `Background.main`: traducir una instancia por argumentos. Prueba: traducir `run/` con el cliente cerrado, después abrirlo y comprobar que no le manda nada a la IA (`ollama ps` vacío, 0 textos nuevos). Comparar el pack con el que arma el juego.
-3. [ ] El botón en el panel, el bloqueo y el aviso al abrir (terminado / sigue / murió). Probar cerrar el juego a mitad de pasada y reabrir con el proceso todavía andando.
-4. [ ] Probar en los 11 jars (Forge/NeoForge: confirmar que las clases de `common/` quedan accesibles en el jar del mod) y en StaTech de verdad. Después README, Guía, `publicacion/curseforge.md`.
+### Cómo funciona por dentro (decidido: «el juego prepara, el fondo traduce»)
+- **El juego prepara**: hace la búsqueda de textos de siempre (con el `ResourceManager`, así ve lo mismo que el juego: KubeJS, resource packs, libros, misiones) y guarda en un archivo de trabajo lo que falta mandar a la IA, con lo que el pedido necesita (glosario, notas, si es nombre). Descartado leer los jars desde afuera: veía menos textos y era mucho más código. Consecuencia: hay que haber abierto el modpack para lanzarlo (igual hace falta para tocar el botón).
+- **El fondo solo traduce**: lee el trabajo, pide a la IA con el mismo motor (`TranslationJob` en su parte de traducir: lotes, validador, cupos, cambio de modelo) y guarda en el **mismo caché**. No escribe el pack: eso lo hace el juego al abrir.
+- Se lanza con **el Java del juego** (`ProcessHandle.current().info().command()`), con el jar del mod y el de Gson (`Gson.class.getProtectionDomain()`) en el classpath, y un punto de entrada propio en `common/` que no toca nada de Minecraft ni del loader.
+- Comunicación por archivos en la carpeta del mod (`fondo/`): `trabajo.json` (lo arma el juego, con versión de formato), `estado.json` (PID, %, mensaje; lo escribe el fondo con `JsonFiles.writeAtomic`), `detener` (lo crea el juego o la ventanita para frenarlo prolijo) y `fondo.log`. Si el PID de `estado.json` ya no existe, el juego lo da por muerto y sigue normal.
+- Lo que hoy ata el motor al juego y hay que pasar por un gancho: los 3 avisos (toasts) de `TranslationJob`, el registro (`TraductorES.LOG` usa `LogUtils` de Minecraft) y `Platform.configDir()` (en `Config` y `FtbQuests`).
+- Guardia automática: un test (o `jdeps`) que compruebe que las clases que usa el fondo no llegan a `net.minecraft` ni al loader. Si no, se rompe sin avisar en alguna versión.
+- A confirmar en la etapa 1: qué datos de `Item` necesita la parte de traducir y cómo queda la clave en el caché, para que el juego la encuentre igual al abrir.
+
+### Cómo se prueba (decidido)
+- Linux: `run/` de las versiones y Prism (StaTech).
+- Windows: **la partición de Windows** de Luciano (real, con la placa), con la app de CurseForge y el launcher oficial. Los jars de prueba van por una release **borrador** de GitHub (solo la ve el dueño), porque `/mnt/Datos` es ext4 y Windows no lo lee. Claude no puede manejar Windows: para cada prueba, una lista de pasos lista para seguir (página con «Copiar», como la de subida).
+- AirGPU (créditos de Luciano), opcional: una prueba final en una PC limpia, como la de un jugador nuevo.
+- Mac: solo con la comunidad, en la beta.
+
+### Etapas (cada una probada antes de pasar a la siguiente)
+0. [ ] **Prueba de factibilidad**, antes de programar en serio. Una opción oculta de desarrollo que lance un proceso de prueba (abre una ventanita y escribe un archivo cada 10 s). Ver: que el apagado de la PC ande sin administrador en cada sistema; que sobreviva al cerrar el juego (Prism, launcher oficial y app de CurseForge, en Linux y en la partición de Windows), que el Java de cada launcher abra la ventana, y que se encuentren el jar del mod y Gson en Fabric, Forge y NeoForge (en NeoForge el jar puede venir como `union:`; si falla, buscarlo en `mods/` por nombre). Si un launcher lo mata, buscar la salida (lanzarlo desacoplado) o replantear antes de seguir.
+1. [ ] **Separar el motor** sin cambiar el comportamiento: ganchos para avisos, registro y carpetas, y la guardia de `net.minecraft`. Tests + dos pasadas en `run/` (una 26.x, una 1.21.x y 1.19.2).
+2. [ ] **Trabajo y proceso de fondo** (sin la interfaz del juego todavía): el juego arma `trabajo.json` desde una opción de desarrollo; el fondo traduce al caché con su ventanita. Prueba clave: traducir con el cliente cerrado, abrirlo y ver que no le manda nada a la IA (`ollama ps` vacío, 0 textos nuevos) y que el pack sale igual que traduciendo adentro.
+3. [ ] **Interfaz en el juego**: la pregunta al salir, los botones del panel y del aviso, la opción de la X, el estado en el menú, «Traer al juego» y aplicar sola al terminar.
+4. [ ] **Casos raros**: matar el proceso a mitad, apagar y suspender la PC, «Apagar al terminar» (con cancelar y con error), Ollama cerrado, sin internet, sin cupo (con IA falsa), reabrir mientras traduce, dos modpacks.
+5. [ ] **Todas las versiones** (los 11 jars) en Linux y la partición de Windows; si hace falta, la PC limpia en AirGPU.
+6. [ ] **Beta** en GitHub (pre-release, no CurseForge) con aviso en los comentarios, para que la comunidad pruebe en Windows y Mac reales.
+7. [ ] **Textos para el jugador**: README, Guía del juego, `publicacion/curseforge.md` y CHANGELOG. Después, la 1.8.0 con los arreglos del glosario.
+
+Pendiente de decidir en su etapa: los textos exactos de la pregunta y de la ventanita; si «seguir de fondo» es lo que viene marcado para la X; si vale la pena evitar que la PC se suspenda mientras traduce (en Windows pide código nativo).
 
 ## Versiones de Minecraft por sumar (lista del 2026-12-09)
 Por qué: un comentario en CurseForge pidió «26.3 or newer». Hoy hay jars para Fabric 1.19.2, 1.20.1 y 1.21.1, Forge 1.20.1 y NeoForge 1.21.1.

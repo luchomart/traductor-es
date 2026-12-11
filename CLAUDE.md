@@ -19,6 +19,7 @@ Para jugadores: `README.md`. Textos de CurseForge: `publicacion/curseforge.md`.
 - Cliente de desarrollo: `./gradlew :fabric-1.20.1:runClient` (config de prueba en `fabric-1.20.1/run/`, ignorada por git).
 - Archivos para CurseForge: `publicacion/subir-X.Y.Z/` (ignorada por git).
 - Página para subir a CurseForge sin escribir nada: `python3 tools/pagina_subida.py X.Y.Z` → `publicacion/subir-X.Y.Z/copiar.html` (abrirla con `xdg-open`). Una tarjeta por jar con todos los campos y botones «Copiar»; lee `changelog.md` y `respuesta.txt` (opcional) de esa carpeta. Usarla siempre: Luciano no escribe nada a mano.
+- Comprobar lo subido a CurseForge: `curl -s -A "Mozilla/5.0" "https://www.curseforge.com/api/v1/mods/1744223/files?pageSize=30&sort=dateCreated&sortDescending=true"` (al día; `status` 4 = aprobado) y comparar `fileName`, `fileLength` y `gameVersions` con los jars locales. cfwidget tarda horas en actualizarse.
 
 ## Instalar en un modpack para probar
 Instancia de Prism en `~/.local/share/PrismLauncher/instances/`: StaTech Industry = Fabric 1.19.2, carpeta `minecraft/` sin punto. Copiar el jar desde `build/libs`.

@@ -40,7 +40,8 @@ def card(n: int, jar: Path, loader: str, mc: str, version: str) -> str:
     name = LOADERS[loader]
     deps = "<br>".join(f"<b>{d}</b> → {t} {copy(i)}" for d, i, t in DEPS.get(loader, [])) or "nada"
     rows = [
-        ("Archivo (arrastrar desde Dolphin)", f"<code>{E(jar.name)}</code>"),
+        ("Archivo (arrastrar desde Dolphin)", f"<code>{E(jar.name)}</code> ({jar.stat().st_size:,} bytes)<br>"
+         "<b>Antes de guardar, mirar que el formulario muestre este mismo nombre</b> (1.21.1 y 1.21.11 se confunden)"),
         ("Display name", copy(f"Traductor ES {version} ({name} {mc})")),
         ("Changelog", "<button class=c onclick=\"cpId('changelog',this)\">Copiar changelog</button> (editor en modo Markdown)"),
         ("Release type", "Release"),

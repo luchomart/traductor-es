@@ -238,6 +238,7 @@ public final class Traductor {
         InfoTexts.save();
         TranslationJob j = job;
         if (j != null && j.isRunning()) j.flushCache();
+        FondoPrueba.maybeLaunch(); // etapa 0 del modo sin juego: solo si existe config/traductor_es/fondo-prueba
     }
 
     /** Dónde quedó el aviso en el último dibujo (para saber si un clic cae adentro); ancho 0 = no se ve. */

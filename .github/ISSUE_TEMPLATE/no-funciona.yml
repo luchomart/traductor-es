@@ -1,0 +1,54 @@
+name: Traductor ES no me funciona
+description: El juego no abre, no traduce, da un error o traduce mal algo.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes, probá con la [última versión](https://www.curseforge.com/minecraft/mc-mods/traductor-es-ai-spanish-translator/files): capaz ya está arreglado.
+        ¿Tu versión de Minecraft no está? [Bajá el paquete en español](https://luchomart.github.io/traductor-es-traducciones/paquete.html), que no necesita el mod.
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasa?
+      description: Qué hiciste, qué esperabas y qué pasó. Si hay un mensaje de error, copialo entero. Las capturas ayudan.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Traductor ES
+      placeholder: 1.7.1
+    validations:
+      required: true
+  - type: input
+    id: minecraft
+    attributes:
+      label: Versión de Minecraft
+      placeholder: 1.20.1
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Loader
+      options: [Forge, NeoForge, Fabric, Quilt, No sé]
+    validations:
+      required: true
+  - type: input
+    id: modpack
+    attributes:
+      label: Modpack
+      description: Si usás uno.
+  - type: input
+    id: ia
+    attributes:
+      label: ¿Con qué traducís?
+      placeholder: Ollama, Gemini, Groq, OpenRouter, solo la comunidad…
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Arrastrá acá el archivo `logs/latest.log` de la carpeta del juego (o el de `crash-reports/` si se cerró).
+        Esto es público: el log puede mostrar tu nombre de usuario de la PC y del juego. No pegues nunca una clave de API.

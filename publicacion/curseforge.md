@@ -19,6 +19,15 @@ It translates into the Spanish variant your game uses: Spain, Mexico, Argentina,
 >
 > **¿Error 403 («secondary rate limit») al compartir tus traducciones?** Actualizá a la 1.7.1 o más nueva: las anteriores mandaban un pedido por archivo. No se pierde nada, tus traducciones están guardadas en tu PC.
 
+## Community website
+
+**[luchomart.github.io/traductor-es-traducciones](https://luchomart.github.io/traductor-es-traducciones/)** (in Spanish)
+
+- **[Get your mods in Spanish without installing this mod](https://luchomart.github.io/traductor-es-traducciones/paquete.html).** Pick your `mods` folder and your browser builds a resource pack with what the community already translated. Your mods are not uploaded. It doesn't include books or quests: for those, and for whatever is missing, use the mod.
+- **[Is your mod there?](https://luchomart.github.io/traductor-es-traducciones/#mods)** Search which mods are already translated.
+- **[Request a mod](https://luchomart.github.io/traductor-es-traducciones/#pedidos)** or vote for the ones others requested (needs a GitHub account).
+- **[Ranking](https://luchomart.github.io/traductor-es-traducciones/#ranking)** of the players who translated the most mods.
+
 ## Features
 
 - **Respects official translations.** If a mod already has your Spanish, it isn't touched. If it has another Spanish variant, that one is used instead of translating.
@@ -69,6 +78,15 @@ This mod was developed with the help of an AI assistant (Claude, by Anthropic). 
 **Traductor ES** traduce los textos de tus mods al español con una IA: nombres de objetos, descripciones, menús, **libros y guías del juego** (Patchouli, Tinkers' Construct, AE2 y otras guías de GuideME, Immersive Engineering…) y **misiones de FTB Quests**. Funciona en tu PC con [Ollama](https://ollama.com) (gratis, sin internet) o con un servicio gratis en la nube (Google Gemini, Groq u OpenRouter).
 
 Traduce a la variante del español que tengas en el juego: España, México, Argentina, Chile, Uruguay, Venezuela o Ecuador.
+
+## La página de la comunidad
+
+**[luchomart.github.io/traductor-es-traducciones](https://luchomart.github.io/traductor-es-traducciones/)**
+
+- **[Bajá tus mods en español sin instalar este mod](https://luchomart.github.io/traductor-es-traducciones/paquete.html).** Elegís tu carpeta `mods` y el navegador arma un paquete de recursos con lo que ya tradujo la comunidad. Tus mods no se suben a ningún lado. No trae libros ni misiones: para eso, y para lo que falte, está el mod.
+- **[¿Está tu mod?](https://luchomart.github.io/traductor-es-traducciones/#mods)** Buscá qué mods ya están traducidos.
+- **[Pedí un mod](https://luchomart.github.io/traductor-es-traducciones/#pedidos)** o votá los que pidieron otros (hace falta una cuenta de GitHub).
+- **[Ranking](https://luchomart.github.io/traductor-es-traducciones/#ranking)** de quienes tradujeron más mods.
 
 ## Qué hace
 

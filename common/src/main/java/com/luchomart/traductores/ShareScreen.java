@@ -188,6 +188,11 @@ public class ShareScreen extends BaseScreen {
     private static void finished(String url, String error, boolean loginLost) {
         sendingNow = false;
         if (url != null) lastPrUrl = url;
+        // Si falló y hay una versión más nueva, puede que ahí ya esté arreglado (pasó con el límite de GitHub en la 1.6.0).
+        UpdateCheck.Available newer = Traductor.newVersion();
+        if (error != null && !loginLost && newer != null) {
+            error += " Ojo: salió Traductor ES " + newer.version() + ". Actualizá el mod y probá de nuevo, quizás ya está arreglado.";
+        }
         if (Mc.screen() instanceof ShareScreen s) {
             if (loginLost) s.login = null;
             if (error != null) {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 (sin publicar)
+
+**English**
+- **New version notice.** The main menu tells you when a new version of the mod is out; click it to open CurseForge, or close it with the × (it won't come back until the next version). It only tells you: the mod never updates itself. Modpack authors can turn it off in *Herramientas → Novedades* (`checkUpdates` in `config.json`).
+
+**Español**
+- **Aviso de versión nueva.** El menú principal te avisa cuando sale una versión nueva del mod: un clic abre CurseForge y la × lo cierra (no vuelve hasta la próxima versión). Solo avisa: el mod nunca se actualiza solo. Los autores de modpacks lo pueden apagar en *Herramientas → Novedades* (`checkUpdates` en `config.json`).
+
 ## 1.7.1
 
 **English**

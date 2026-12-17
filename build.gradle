@@ -8,8 +8,17 @@ plugins {
 }
 
 // La licencia viaja dentro de cada jar.
-subprojects {
+subprojects { sub ->
     tasks.withType(Jar).configureEach {
         from(rootProject.file('LICENSE')) { rename { 'LICENSE_traductor_es' } }
+    }
+    // Cada jar sabe cuál es ("fabric-1.20.1") y su versión: lo lee UpdateCheck para avisar si salió una más nueva.
+    plugins.withId('java') {
+        def versionInfo = sub.tasks.register('versionInfo', WriteProperties) {
+            destinationFile = sub.layout.buildDirectory.file('generated/versionInfo/traductor_es-version.properties')
+            property 'modulo', sub.name
+            property 'version', sub.property('mod_version')
+        }
+        sub.tasks.named('processResources') { from(versionInfo) }
     }
 }

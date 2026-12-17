@@ -83,6 +83,10 @@ public class Config {
         heldCommunityOnly = null;
         heldUseShared = null;
     }
+    /** Avisar en el menú principal cuando sale una versión nueva del mod (ver UpdateCheck). Los modpacks lo pueden apagar. */
+    public boolean checkUpdates = true;
+    /** Versión cuyo aviso cerró el jugador: no se vuelve a mostrar hasta que salga otra. */
+    public String dismissedUpdate = "";
     /** Namespaces (ids de mods) que no se traducen. */
     public List<String> excludedNamespaces = new ArrayList<>();
     /**
@@ -185,6 +189,7 @@ public class Config {
         if (targetLanguage == null || targetLanguage.isBlank()) targetLanguage = "auto";
         if (excludedNamespaces == null) excludedNamespaces = new ArrayList<>();
         if (systemPrompt == null) systemPrompt = "";
+        if (dismissedUpdate == null) dismissedUpdate = "";
         // Sin IA, la comunidad es lo único que traduce: no se puede apagar.
         if (communityOnly) useSharedTranslations = true;
     }

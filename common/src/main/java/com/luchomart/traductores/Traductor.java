@@ -43,6 +43,10 @@ public final class Traductor {
     /** La pausa la puso el mod al entrar a un mundo (y no el jugador). */
     private static boolean autoPaused;
 
+    /** La versión nueva del mod, si hay (se mira una vez por sesión, al llegar al menú). */
+    private static volatile UpdateCheck.Available newVersion;
+    private static boolean updateChecked;
+
     private Traductor() {}
 
     public static TranslationJob job() { return job; }
@@ -175,6 +179,7 @@ public final class Traductor {
     /** Después de inicializar cualquier pantalla. */
     public static void onScreenInit(Screen screen) {
         if (!(screen instanceof TitleScreen)) return;
+        checkForUpdate();
         Minecraft mc = Minecraft.getInstance();
         if (reloadOnMenu) {
             reloadOnMenu = false;
@@ -202,6 +207,28 @@ public final class Traductor {
         }
         start();
     }
+
+    /** Una vez por sesión y sin frenar el menú. Sin internet no pasa nada: queda en el log. */
+    private static void checkForUpdate() {
+        if (updateChecked || !Config.get().checkUpdates) return;
+        updateChecked = true;
+        Thread t = new Thread(() -> {
+            UpdateCheck.Installed mine = UpdateCheck.installed();
+            if (mine == null) return;
+            try {
+                UpdateCheck.Available v = UpdateCheck.check(mine, SharedTranslations.HTTP);
+                newVersion = v;
+                if (v != null) TraductorES.LOG.info("[Traductor ES] Hay una versión nueva: {} (instalada: {})", v.version(), mine.version());
+            } catch (Exception e) {
+                TraductorES.LOG.info("[Traductor ES] No se pudo ver si hay una versión nueva: {}", e.toString());
+            }
+        }, "Traductor ES - versión");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** La versión nueva del mod, o null si no hay (o no se pudo saber). */
+    static UpdateCheck.Available newVersion() { return newVersion; }
 
     /** Al entrar a un mundo o servidor. */
     public static void onWorldJoin() {
@@ -250,7 +277,59 @@ public final class Traductor {
      */
     public static void onScreenRender(Screen screen, Gfx g, int mouseX, int mouseY) {
         toastW = 0;
+        updateW = 0;
         if (!(screen instanceof TitleScreen)) return;
+        drawToast(screen, g, mouseX, mouseY);
+        drawUpdate(screen, g, mouseX, mouseY);
+    }
+
+    /** Dónde quedó el aviso de versión nueva en el último dibujo; ancho 0 = no se ve. */
+    private static int updateX, updateY, updateW;
+    private static final int UPDATE_H = 32, CLOSE = 13;
+
+    /** Aviso de versión nueva, debajo del de progreso si está. Un clic abre CurseForge; la × lo cierra hasta la próxima versión. */
+    private static void drawUpdate(Screen screen, Gfx g, int mouseX, int mouseY) {
+        UpdateCheck.Available v = newVersion;
+        Config cfg = Config.get();
+        if (v == null || !cfg.checkUpdates || v.version().equals(cfg.dismissedUpdate)) return;
+        Font font = Minecraft.getInstance().font;
+        // Debajo del de progreso, con lugar para su renglón de «Clic para abrir el panel».
+        int w = 176, x = screen.width - w - 4, y = toastW > 0 ? toastY + toastH + 16 : 4;
+        updateX = x; updateY = y; updateW = w;
+        UiKit.overlay(g, x, y, w, UPDATE_H);
+        boolean close = insideClose(mouseX, mouseY);
+        if (insideUpdate(mouseX, mouseY)) {
+            if (!close) outline(g, x, y, w, UPDATE_H);
+            String hint = close ? "No avisar más de esta versión" : "Clic para verla en CurseForge";
+            g.drawString(font, hint, x + w - font.width(hint), y + UPDATE_H + 3, UiKit.GOLD, true);
+        }
+        UiKit.icon(g, x + 6, y + 8, 1);
+        int tx = x + 26, tw = w - 32;
+        g.drawString(font, "Actualizá Traductor ES", tx, y + 6, UiKit.YELLOW, false);
+        String sub = v.news().isEmpty() ? "Salió la versión " + v.version() : v.version() + ": " + v.news();
+        if (font.width(sub) > tw) sub = font.plainSubstrByWidth(sub, tw - font.width("…")) + "…";
+        g.drawString(font, sub, tx, y + 18, UiKit.MUTED, false);
+        g.drawString(font, "×", x + w - 9, y + 4, close ? UiKit.WHITE : UiKit.DIM, false);
+    }
+
+    private static boolean insideUpdate(double mx, double my) {
+        return updateW > 0 && mx >= updateX && mx < updateX + updateW && my >= updateY && my < updateY + UPDATE_H;
+    }
+
+    private static boolean insideClose(double mx, double my) {
+        return insideUpdate(mx, my) && mx >= updateX + updateW - CLOSE && my < updateY + CLOSE;
+    }
+
+    /** Borde dorado de un recuadro con el mouse encima. */
+    private static void outline(Gfx g, int x, int y, int w, int h) {
+        int c = UiKit.GOLD;
+        g.fill(x, y, x + w, y + 1, c);
+        g.fill(x, y + h - 1, x + w, y + h, c);
+        g.fill(x, y, x + 1, y + h, c);
+        g.fill(x + w - 1, y, x + w, y + h, c);
+    }
+
+    private static void drawToast(Screen screen, Gfx g, int mouseX, int mouseY) {
         TranslationJob j = job;
         if (j == null || j.applyOnly) return;
         if (!j.isRunning() && System.currentTimeMillis() - finishedAtMs > SHOW_RESULT_MS) return;
@@ -259,11 +338,7 @@ public final class Traductor {
         toastX = x; toastY = y; toastW = w; toastH = h;
         UiKit.overlay(g, x, y, w, h);
         if (insideToast(mouseX, mouseY)) {
-            int c = UiKit.GOLD;
-            g.fill(x, y, x + w, y + 1, c);
-            g.fill(x, y + h - 1, x + w, y + h, c);
-            g.fill(x, y, x + 1, y + h, c);
-            g.fill(x + w - 1, y, x + w, y + h, c);
+            outline(g, x, y, w, h);
             String hint = "Clic para abrir el panel";
             g.drawString(font, hint, x + w - font.width(hint), y + h + 3, UiKit.GOLD, true);
         }
@@ -337,9 +412,20 @@ public final class Traductor {
         return toastW > 0 && mx >= toastX && mx < toastX + toastW && my >= toastY && my < toastY + toastH;
     }
 
-    /** Clic en cualquier pantalla: si cae en el aviso del menú principal, abre el panel. true = el clic se usó. */
+    /** Clic en cualquier pantalla: si cae en un aviso del menú principal, hace lo suyo. true = el clic se usó. */
     public static boolean onScreenClick(Screen screen, double mouseX, double mouseY, int button) {
-        if (button != 0 || !(screen instanceof TitleScreen) || !insideToast(mouseX, mouseY)) return false;
+        if (button != 0 || !(screen instanceof TitleScreen)) return false;
+        UpdateCheck.Available v = newVersion;
+        if (v != null && insideUpdate(mouseX, mouseY)) {
+            if (insideClose(mouseX, mouseY)) {
+                Config.get().dismissedUpdate = v.version();
+                Config.get().save();
+            } else {
+                Mc.openUri(UpdateCheck.PAGE);
+            }
+            return true;
+        }
+        if (!insideToast(mouseX, mouseY)) return false;
         TranslationJob j = job;
         // Si quedó algo en inglés, en la pestaña donde se elige qué hacer (traducirlo a mano o completarlo con IA).
         Mc.setScreen(j != null && j.hasMissing() ? ConfigScreen.onConnectionTab(screen) : new ConfigScreen(screen));

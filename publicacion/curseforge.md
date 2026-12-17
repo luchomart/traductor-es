@@ -15,6 +15,10 @@ It translates into the Spanish variant your game uses: Spain, Mexico, Argentina,
 
 > *¿Hablás español? La descripción en español está más abajo.*
 
+> **Error 403 ("secondary rate limit") when sharing your translations?** Update to 1.7.1 or newer: older versions sent one request per file. Nothing is lost, your translations are saved on your PC.
+>
+> **¿Error 403 («secondary rate limit») al compartir tus traducciones?** Actualizá a la 1.7.1 o más nueva: las anteriores mandaban un pedido por archivo. No se pierde nada, tus traducciones están guardadas en tu PC.
+
 ## Features
 
 - **Respects official translations.** If a mod already has your Spanish, it isn't touched. If it has another Spanish variant, that one is used instead of translating.

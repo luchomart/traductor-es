@@ -310,6 +310,9 @@ public class ConfigScreen extends BaseScreen {
                 .tooltip(Component.literal("Volver a traducir todo lo que hizo un modelo (si tradujo mal).")).build());
         addRenderableWidget(Widgets.button(Component.literal("Ver informe"), b -> Mc.openPath(Config.DIR.resolve("informe.txt")))
                 .bounds(x1 + 6, by2, 86, 20).build());
+        Config cfg = Config.get();
+        toggle(x1 + 96, by2, 80, "Novedades", () -> cfg.checkUpdates, v -> cfg.checkUpdates = v,
+                "Avisar en el menú principal cuando sale una versión nueva de Traductor ES. Solo avisa: nunca se actualiza solo.");
         addRenderableWidget(Widgets.button(Component.literal("Abrir carpeta"), b -> Mc.openPath(Config.DIR))
                 .bounds(x2 + 6, by2, 86, 20).build());
         addRenderableWidget(Widgets.button(Component.literal("Asistente"), b -> {

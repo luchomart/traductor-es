@@ -28,6 +28,8 @@ public class ShareScreen extends BaseScreen {
     private static final Path SENT_FILE = Config.DIR.resolve("enviados.json");
     private static final Path EXPORT_DIR = Config.DIR.resolve("para-compartir");
     private static final String UPLOAD_URL = "https://github.com/" + GitHubShare.OWNER + "/" + GitHubShare.REPO + "/upload/main";
+    /** La página de la comunidad: ranking, buscador de mods, pedidos y el paquete sin instalar el mod. */
+    private static final String COMMUNITY_URL = "https://" + GitHubShare.OWNER + ".github.io/" + GitHubShare.REPO + "/";
 
     private enum Step { LOADING, READY, LOGIN, SENDING, DONE, ERROR }
 
@@ -290,11 +292,14 @@ public class ShareScreen extends BaseScreen {
         W = Math.min(width - 16, 380);
         left = (width - W) / 2;
         int mid = width / 2, y = 150;
-        addRenderableWidget(Widgets.button(Component.literal("Volver"), b -> onClose()).bounds(mid - 50, height - 28, 100, 20).build());
+        addRenderableWidget(Widgets.button(Component.literal("Volver"), b -> onClose()).bounds(mid + 4, height - 28, 150, 20).build());
+        addRenderableWidget(Widgets.button(Component.literal("Ver la comunidad"), b -> Mc.openUri(COMMUNITY_URL))
+                .bounds(mid - 154, height - 28, 150, 20).tooltip(Component.literal(
+                        "Abre la página de la comunidad: el ranking, qué mods ya están en español y los más pedidos.")).build());
         CommunityExport.Result r = result;
         switch (step) {
             case READY -> {
-                bottomRow(mid, y + 52);
+                bottomRow(mid, Math.min(y + 52, height - 50)); // con la ventana baja, que no pise los botones de abajo
                 if (r == null || r.isEmpty()) break;
                 var sendBtn = addRenderableWidget(Widgets.button(Component.literal("Enviar a la comunidad").withStyle(ChatFormatting.GOLD), b -> {
                     message = null;
@@ -397,7 +402,7 @@ public class ShareScreen extends BaseScreen {
             case DONE -> {
                 g.drawCenteredString(font, "¡Enviado, gracias!", mid, y, UiKit.GREEN);
                 UiKit.wrappedCentered(g, font, Component.literal("Cuando se acepte, las va a bajar cualquiera que use el mod. "
-                        + "Podés seguir el pedido en GitHub."), mid, y + 16, W, UiKit.MUTED);
+                        + "En «Ver la comunidad» está el ranking de quienes más tradujeron."), mid, y + 16, W, UiKit.MUTED);
             }
             default -> {}
         }

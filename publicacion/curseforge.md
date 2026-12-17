@@ -9,6 +9,11 @@ Licencia: MIT
 
 # Traductor ES — play any modpack in Spanish
 
+> ### 🌎 [Bajá tus mods en español, sin instalar nada](https://luchomart.github.io/traductor-es-traducciones/paquete.html)
+> Elegís tu carpeta `mods` y te llevás un paquete de recursos con lo que ya tradujo la comunidad. También podés [buscar tu mod](https://luchomart.github.io/traductor-es-traducciones/#mods), [pedir uno](https://luchomart.github.io/traductor-es-traducciones/#pedidos) y ver [el ranking](https://luchomart.github.io/traductor-es-traducciones/#ranking).
+>
+> **In English:** [get your mods in Spanish without installing anything](https://luchomart.github.io/traductor-es-traducciones/paquete.html), with what the community already translated.
+
 **Traductor ES** translates the texts of your mods into Spanish using an AI: item names, tooltips, menus, **in-game books and guides** (Patchouli, Tinkers' Construct, AE2 and other GuideME guides, Immersive Engineering…) and **FTB Quests**. It runs on your PC with [Ollama](https://ollama.com) (free, offline) or with a free cloud service (Google Gemini, Groq or OpenRouter).
 
 It translates into the Spanish variant your game uses: Spain, Mexico, Argentina, Chile, Uruguay, Venezuela or Ecuador.
@@ -74,6 +79,9 @@ This mod was developed with the help of an AI assistant (Claude, by Anthropic). 
 ---
 
 # Traductor ES — jugá cualquier modpack en español
+
+> ### 🌎 [Bajá tus mods en español, sin instalar nada](https://luchomart.github.io/traductor-es-traducciones/paquete.html)
+> Con lo que ya tradujo la comunidad. Más abajo te contamos qué hay en la página.
 
 **Traductor ES** traduce los textos de tus mods al español con una IA: nombres de objetos, descripciones, menús, **libros y guías del juego** (Patchouli, Tinkers' Construct, AE2 y otras guías de GuideME, Immersive Engineering…) y **misiones de FTB Quests**. Funciona en tu PC con [Ollama](https://ollama.com) (gratis, sin internet) o con un servicio gratis en la nube (Google Gemini, Groq u OpenRouter).
 

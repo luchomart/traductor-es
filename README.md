@@ -10,6 +10,9 @@ Usa una inteligencia artificial que corre **en tu propia PC** (gratis, sin cuent
 - Lo que falta lo traduce la IA, y lo guarda para no volver a traducirlo.
 - ¿Tus mods ya están traducidos por la comunidad? Con el modo **[solo comunidad](#solo-comunidad-sin-ia)** no necesitás ninguna IA ni clave.
 
+> ### 🌎 [Bajá tus mods en español, sin instalar nada](https://luchomart.github.io/traductor-es-traducciones/paquete.html)
+> En la **[página de la comunidad](https://luchomart.github.io/traductor-es-traducciones/)** elegís tu carpeta `mods` y te llevás un paquete de recursos con lo que ya tradujeron otros jugadores (sin libros ni misiones: para eso está el mod). También podés [buscar si está tu mod](https://luchomart.github.io/traductor-es-traducciones/#mods), [pedir uno](https://luchomart.github.io/traductor-es-traducciones/#pedidos) y ver [el ranking](https://luchomart.github.io/traductor-es-traducciones/#ranking) de quienes más tradujeron.
+
 ## Qué necesitás
 
 | | |
@@ -203,6 +206,8 @@ Si la comunidad ya tradujo casi todo tu modpack, no hace falta instalar Ollama n
 - ¿Preferís que lo haga una IA? **Conexión → Traducir lo que falta con IA** abre el asistente para elegir una.
 
 ### Compartir lo tuyo
+
+Lo que compartís queda a tu nombre en el [ranking de la comunidad](https://luchomart.github.io/traductor-es-traducciones/#ranking).
 
 **Herramientas → Compartir…** muestra cuántas traducciones nuevas tenés (las que todavía no están en el repo) y te da dos caminos:
 

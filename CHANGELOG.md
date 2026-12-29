@@ -1,11 +1,15 @@
 # Changelog
 
-## 1.8.0 (sin publicar)
+## 1.8.0
 
 **English**
+- **FTB Quests in big modpacks (ATM10, ATM10 To the Sky…).** Some modpacks ship a "Spanish" quest file that is mostly English copied as-is: the mod took it as an official translation and left those quests in English. Now they get translated. Quests split by chapter (FTB Quests Lang Splitter, as in ATM10) are read from the first run, even before you enter a world in a freshly installed modpack. The modpack's own Spanish is kept exactly as it was, so that mod no longer overwrites the translations. What you already translated is reused from your cache.
+- **Clearer report.** It now says which texts the mod translates (the ones without official Spanish), explains when nothing had to be sent to the AI, and reminds you that quests load when you enter a world.
 - **New version notice.** The main menu tells you when a new version of the mod is out; click it to open CurseForge, or close it with the × (it won't come back until the next version). It only tells you: the mod never updates itself. Modpack authors can turn it off in *Herramientas → Novedades* (`checkUpdates` in `config.json`).
 
 **Español**
+- **Misiones de FTB Quests en modpacks grandes (ATM10, ATM10 To the Sky…).** Algunos modpacks traen un archivo de misiones «en español» que en realidad es casi todo inglés copiado: el mod lo tomaba como traducción oficial y esas misiones quedaban en inglés. Ahora se traducen. Las misiones separadas por capítulo (FTB Quests Lang Splitter, como en ATM10) se leen desde la primera vez, aunque todavía no hayas entrado a un mundo en un modpack recién instalado. El español propio del modpack se conserva tal cual, así ese mod ya no pisa las traducciones. Lo que ya tenías traducido se reutiliza del caché.
+- **Informe más claro.** Ahora dice qué textos traduce el mod (los que no tienen español oficial), explica cuando no hizo falta mandarle nada a la IA y recuerda que las misiones se cargan al entrar a un mundo.
 - **Aviso de versión nueva.** El menú principal te avisa cuando sale una versión nueva del mod: un clic abre CurseForge y la × lo cierra (no vuelve hasta la próxima versión). Solo avisa: el mod nunca se actualiza solo. Los autores de modpacks lo pueden apagar en *Herramientas → Novedades* (`checkUpdates` en `config.json`).
 
 ## 1.7.1

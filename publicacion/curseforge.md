@@ -70,6 +70,8 @@ With a cloud service, your mods' texts are sent to that service, and your API ke
 
 **Community translations** (on by default): the mod downloads files from GitHub (`raw.githubusercontent.com`), only for the mods you have installed. Like any download, GitHub sees your IP address and the names of those mods. Nothing is uploaded unless you press *Compartir*. Turn downloads off with «Bajar de la comunidad» in the Traducción tab.
 
+**Update notice** (on by default): once per session the mod downloads a small file from the same GitHub repo (`version.json`) to tell you in the main menu when a new version is out. GitHub only sees your IP address. It never updates anything by itself. Turn it off with «Novedades» in the Herramientas tab.
+
 **Sharing** (only when you choose to): your translations are published on GitHub under your username. The GitHub session is stored in `.traductor_es/github.json` in your user folder (never in the modpack); it lets the mod write to your public repos, which is what opening a pull request needs. «Desconectar GitHub» deletes it.
 
 ## Made with AI assistance
@@ -122,6 +124,8 @@ Traduce a la variante del español que tengas en el juego: España, México, Arg
 Con un servicio en la nube, los textos de tus mods se envían a ese servicio y la clave queda guardada en `.traductor_es/claves.json` dentro de tu carpeta de usuario, para que la usen todos tus modpacks. **No** se guarda dentro del modpack: si exportás la carpeta `config`, la clave no va adentro. Si desactivás «Claves compartidas», cada modpack guarda la suya en `config/traductor_es/config.json`. No compartas esos archivos. Con Ollama tus textos no salen de tu PC.
 
 **Traducciones de la comunidad** (prendido de entrada): el mod baja archivos de GitHub (`raw.githubusercontent.com`), solo de los mods que tenés instalados. Como en cualquier descarga, GitHub ve tu IP y los nombres de esos mods. No se sube nada salvo que toques *Compartir*. Las descargas se apagan con «Bajar de la comunidad» en la pestaña Traducción.
+
+**Aviso de versión nueva** (prendido de entrada): una vez por sesión el mod baja un archivo chico del mismo repo de GitHub (`version.json`) para avisarte en el menú principal cuando sale una versión nueva. GitHub solo ve tu IP. Nunca actualiza nada solo. Se apaga con «Novedades» en la pestaña Herramientas.
 
 **Compartir** (solo cuando vos querés): tus traducciones se publican en GitHub con tu usuario. La sesión de GitHub se guarda en `.traductor_es/github.json` en tu carpeta de usuario (nunca en el modpack); le permite al mod escribir en tus repos públicos, que es lo que hace falta para abrir un pull request. «Desconectar GitHub» la borra.
 

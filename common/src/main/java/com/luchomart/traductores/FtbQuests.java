@@ -48,18 +48,28 @@ public final class FtbQuests {
     /** Las misiones de un modpack, listas para traducir. */
     public static final class Quests {
         final Path langDir;
+        /** Carpeta del mod donde va la copia del oficial y la marca de lo escrito. */
+        final Path state;
         final String target;
         /** Inglés, en el orden del archivo: clave → String o List&lt;String&gt;. */
         final Map<String, Object> english;
         /** Lo que ya está en el español de destino (oficial) y no se toca. */
         final Map<String, Object> base;
+        /**
+         * Lo oficial tal como está escrito en el archivo, que se escribe sin cambios: lo de base más las claves que no
+         * están en inglés (el splitter las volvería a agregar y reescribiría el archivo).
+         */
+        final Map<String, String> baseRaw;
         /** Claves que faltan en base pero existen en otra variante del español. */
         final Map<String, Object> variant;
 
-        Quests(Path langDir, String target, Map<String, Object> english, Map<String, Object> base, Map<String, Object> variant) {
+        Quests(Path langDir, Path state, String target, Map<String, Object> english, Map<String, String> baseRaw,
+               Map<String, Object> base, Map<String, Object> variant) {
             this.langDir = langDir;
+            this.state = state;
             this.target = target;
             this.english = english;
+            this.baseRaw = baseRaw;
             this.base = base;
             this.variant = variant;
         }
@@ -75,30 +85,100 @@ public final class FtbQuests {
 
     /** Lee las misiones. Devuelve null si el modpack no tiene misiones en el formato con archivos de idioma. */
     public static Quests scan(String target, List<String> fallbacks) throws IOException {
-        Path dir = langDir();
-        Path en = dir.resolve("en_us.snbt");
-        if (!Files.isRegularFile(en)) return null;
-        Map<String, Object> english = parse(Files.readString(en, StandardCharsets.UTF_8));
-        Map<String, Object> base = parse(officialText(dir, target));
+        return scan(langDir(), Config.DIR.resolve("ftbquests"), target, fallbacks);
+    }
+
+    /**
+     * @param dir   carpeta lang/ de las misiones
+     * @param state carpeta del mod para la copia del oficial y la marca de lo escrito
+     */
+    static Quests scan(Path dir, Path state, String target, List<String> fallbacks) throws IOException {
+        Map<String, Object> english = values(readLang(dir, "en_us", fileText(dir.resolve("en_us.snbt")), new java.util.HashSet<>()));
+        if (english.isEmpty()) return null;
+        Set<String> unmerged = new java.util.HashSet<>();
+        Map<String, String> baseRaw = readLang(dir, target, officialText(dir, state, target), unmerged);
+        Map<String, Object> base = values(baseRaw);
+        base.keySet().retainAll(english.keySet());
+        // Como en los mods: un "oficial" que es el inglés copiado se traduce como si no existiera. Salvo si viene de
+        // la carpeta sin mezclar: al cargar el mundo, el splitter lo pondría encima de la traducción y reescribiría
+        // el archivo (dejaría de ser de este mod). Se traduce en la pasada siguiente, ya mezclado.
+        base.entrySet().removeIf(e -> !unmerged.contains(e.getKey()) && isEnglishCopy(english.get(e.getKey()), e.getValue()));
+        baseRaw.keySet().removeIf(k -> english.containsKey(k) && !base.containsKey(k));
         Map<String, Object> variant = new LinkedHashMap<>();
         for (String v : fallbacks) {
-            Path f = dir.resolve(v + ".snbt");
-            if (!Files.isRegularFile(f)) continue;
-            parse(Files.readString(f, StandardCharsets.UTF_8)).forEach((k, val) -> {
-                if (english.containsKey(k) && !base.containsKey(k)) variant.putIfAbsent(k, val);
+            values(readLang(dir, v, fileText(dir.resolve(v + ".snbt")), new java.util.HashSet<>())).forEach((k, val) -> {
+                if (english.containsKey(k) && !base.containsKey(k) && !isEnglishCopy(english.get(k), val)) variant.putIfAbsent(k, val);
             });
         }
-        base.keySet().retainAll(english.keySet());
-        return new Quests(dir, target, english, base, variant);
+        return new Quests(dir, state, target, english, baseRaw, base, variant);
+    }
+
+    private static Map<String, Object> values(Map<String, String> raw) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        raw.forEach((k, v) -> out.put(k, value(v)));
+        return out;
+    }
+
+    private static String fileText(Path file) throws IOException {
+        return Files.isRegularFile(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
+    }
+
+    /**
+     * Un idioma como lo arma FTB Quests Lang Splitter (ATM10 lo trae): el archivo lang/&lt;idioma&gt;.snbt más la
+     * carpeta lang/&lt;idioma&gt;/, con un archivo por capítulo. Al cargar un mundo, el splitter mezcla los .snbt de la
+     * carpeta encima del archivo y los renombra a .snbt_merged. Por eso los .snbt pisan al archivo (todavía no se
+     * mezclaron; en un modpack recién instalado puede no haber archivo) y los .snbt_merged solo cuentan si falta la
+     * clave (el archivo ya los tiene, quizá más nuevos). Un archivo de la carpeta que no se entiende se saltea.
+     * Devuelve cada valor tal como está escrito ({@link #parseRaw}).
+     *
+     * @param unmerged recibe las claves que vienen de archivos de la carpeta todavía sin mezclar
+     */
+    static Map<String, String> readLang(Path dir, String lang, String fileText, Set<String> unmerged) throws IOException {
+        Map<String, String> out = new LinkedHashMap<>();
+        Path folder = dir.resolve(lang);
+        for (Path p : folderFiles(folder, ".snbt_merged")) readPart(p).forEach(out::putIfAbsent);
+        out.putAll(parseRaw(fileText));
+        for (Path p : folderFiles(folder, ".snbt")) {
+            Map<String, String> part = readPart(p);
+            out.putAll(part);
+            unmerged.addAll(part.keySet());
+        }
+        return out;
+    }
+
+    private static List<Path> folderFiles(Path folder, String suffix) throws IOException {
+        if (!Files.isDirectory(folder)) return List.of();
+        try (var s = Files.walk(folder)) {
+            return s.filter(Files::isRegularFile).filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(suffix))
+                    .sorted().toList();
+        }
+    }
+
+    private static Map<String, String> readPart(Path file) {
+        try {
+            return parseRaw(Files.readString(file, StandardCharsets.UTF_8));
+        } catch (IOException | RuntimeException e) {
+            return Map.of();
+        }
+    }
+
+    /** El texto oficial es el inglés copiado tal cual (mismo criterio que los archivos de idioma de los mods). */
+    static boolean isEnglishCopy(Object english, Object spanish) {
+        return english != null && Validator.isEnglishCopy(joined(english), joined(spanish));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String joined(Object value) {
+        return value instanceof String s ? s : String.join("\n", (List<String>) value);
     }
 
     /**
      * El archivo de destino tal como lo trae el modpack. Si el que está en la carpeta lo escribió este mod, se usa
      * la copia del original; si no (no existe, o el modpack lo cambió), lo que haya en la carpeta.
      */
-    private static String officialText(Path dir, String target) throws IOException {
+    private static String officialText(Path dir, Path state, String target) throws IOException {
         Path file = dir.resolve(target + ".snbt");
-        Path backup = backupFile(target), mark = markFile(target);
+        Path backup = backupFile(state, target), mark = markFile(state, target);
         if (!Files.isRegularFile(file)) {
             Files.deleteIfExists(backup);
             return "";
@@ -111,12 +191,12 @@ public final class FtbQuests {
         return current;
     }
 
-    private static Path backupFile(String target) {
-        return Config.DIR.resolve("ftbquests/original_" + target + ".snbt");
+    private static Path backupFile(Path state, String target) {
+        return state.resolve("original_" + target + ".snbt");
     }
 
-    private static Path markFile(String target) {
-        return Config.DIR.resolve("ftbquests/escrito_" + target + ".txt");
+    private static Path markFile(Path state, String target) {
+        return state.resolve("escrito_" + target + ".txt");
     }
 
     /**
@@ -148,7 +228,7 @@ public final class FtbQuests {
         boolean any = !q.base.isEmpty() || !q.variant.isEmpty();
         for (Map.Entry<String, Object> e : q.english.entrySet()) {
             String key = e.getKey();
-            if (q.base.containsKey(key)) { merged.put(key, q.base.get(key)); continue; }
+            if (q.base.containsKey(key)) { merged.put(key, rawOrValue(q, key)); continue; }
             if (q.variant.containsKey(key)) { merged.put(key, q.variant.get(key)); continue; }
             if (e.getValue() instanceof String s) {
                 String t = translations.get(key);
@@ -166,17 +246,23 @@ public final class FtbQuests {
             }
         }
         // Claves propias del oficial que ya no están en inglés: se conservan.
-        q.base.forEach(merged::putIfAbsent);
+        q.baseRaw.forEach((key, raw) -> merged.putIfAbsent(key, new Raw(raw)));
         if (!any) return false;
 
         String text = format(merged);
         Path file = q.langDir.resolve(q.target + ".snbt");
         if (Files.isRegularFile(file) && Files.readString(file, StandardCharsets.UTF_8).equals(text)) return false;
         Files.writeString(file, text, StandardCharsets.UTF_8);
-        Path mark = markFile(q.target);
+        Path mark = markFile(q.state, q.target);
         Files.createDirectories(mark.getParent());
         Files.writeString(mark, hash(text));
         return true;
+    }
+
+    /** Lo oficial tal como estaba escrito, si se conoce. */
+    private static Object rawOrValue(Quests q, String key) {
+        String raw = q.baseRaw.get(key);
+        return raw != null ? new Raw(raw) : q.base.get(key);
     }
 
     // ---------- Formato viejo: textos dentro de los capítulos ----------
@@ -424,6 +510,17 @@ public final class FtbQuests {
     /** Lee un archivo de idioma: { clave: "texto", clave: ["renglón", …] }. */
     static Map<String, Object> parse(String text) {
         Map<String, Object> out = new LinkedHashMap<>();
+        parseRaw(text).forEach((key, raw) -> out.put(key, value(raw)));
+        return out;
+    }
+
+    /**
+     * Como {@link #parse}, pero cada valor tal cual está escrito en el archivo. Al leer, \\n y \n quedan iguales: lo
+     * oficial se vuelve a escribir así, sin cambiar un byte (si no, FTB Quests Lang Splitter lo ve distinto, lo
+     * reemplaza y reescribe el archivo del mod).
+     */
+    static Map<String, String> parseRaw(String text) {
+        Map<String, String> out = new LinkedHashMap<>();
         Reader r = new Reader(text);
         r.skip();
         if (!r.eat('{')) return out;
@@ -434,27 +531,45 @@ public final class FtbQuests {
             r.skip();
             if (!r.eat(':')) throw new IllegalArgumentException("Falta ':' después de " + key);
             r.skip();
+            int start = r.i;
             if (r.eat('[')) {
-                List<String> lines = new ArrayList<>();
                 while (true) {
                     r.skip();
                     if (r.eat(']')) break;
-                    lines.add(r.string());
+                    r.string();
                 }
-                out.put(key, lines);
             } else {
-                out.put(key, r.string());
+                r.string();
             }
+            out.put(key, text.substring(start, r.i));
         }
         return out;
     }
+
+    /** Un valor ya separado por {@link #parseRaw}: un texto o una lista de renglones. */
+    private static Object value(String raw) {
+        Reader r = new Reader(raw);
+        if (!r.eat('[')) return r.string();
+        List<String> lines = new ArrayList<>();
+        while (true) {
+            r.skip();
+            if (r.eat(']')) break;
+            lines.add(r.string());
+        }
+        return lines;
+    }
+
+    /** Un valor que se escribe tal como estaba en el archivo. */
+    private record Raw(String text) {}
 
     /** Escribe en el mismo formato que FTB Quests (tabulaciones, una clave por renglón). */
     static String format(Map<String, Object> values) {
         StringBuilder sb = new StringBuilder("{\n");
         values.forEach((key, value) -> {
             sb.append('\t').append(key).append(": ");
-            if (value instanceof String s) {
+            if (value instanceof Raw raw) {
+                sb.append(raw.text());
+            } else if (value instanceof String s) {
                 sb.append(quote(s));
             } else {
                 @SuppressWarnings("unchecked") List<String> lines = (List<String>) value;

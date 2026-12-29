@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -211,5 +212,162 @@ class FtbQuestsTest {
     void lasTraduccionesAmbiguasNoVuelvenAlOriginal() {
         var originals = FtbQuests.reverse(Map.of("Start", "Inicio", "Stone", "Piedra", "stone", "Piedra"));
         assertEquals(Map.of("Inicio", "Start"), originals);
+    }
+
+    // ---------- Archivos de idioma: inglés copiado y carpetas de FTB Quests Lang Splitter ----------
+
+    private static void write(Path file, String text) throws Exception {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text);
+    }
+
+    private static Map<String, String> pending(FtbQuests.Quests q) {
+        Map<String, String> out = new java.util.LinkedHashMap<>();
+        FtbQuests.extract(q, out::put);
+        return out;
+    }
+
+    private static final String EN = """
+            {
+            \tchapter.1.title: "&fBasic Tools"
+            \tchapter.2.title: "&fMekanism"
+            \tchapter.3.title: "&fHello World"
+            \tquest.4.quest_desc: ["Craft a pickaxe first.", "Then mine some stone."]
+            }
+            """;
+
+    @Test
+    void elInglesCopiadoEnElOficialSeTraduce(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        // Como ATM10 To the Sky: su es_es.snbt tiene casi todo en inglés.
+        Path lang = tmp.resolve("lang");
+        write(lang.resolve("en_us.snbt"), EN);
+        write(lang.resolve("es_es.snbt"), """
+                {
+                \tchapter.1.title: "&fBasic Tools"
+                \tchapter.2.title: "&fMekanism"
+                \tchapter.3.title: "&fHola Mundo"
+                \tquest.4.quest_desc: ["Craft a pickaxe first.", "Then mine some stone."]
+                }
+                """);
+        var q = FtbQuests.scan(lang, tmp.resolve("estado"), "es_es", List.of());
+        // Un nombre de una palabra cuenta como traducido, igual que en los mods.
+        assertEquals(Set.of("chapter.2.title", "chapter.3.title"), q.base.keySet());
+        assertEquals(Map.of("chapter.1.title", "&fBasic Tools", "quest.4.quest_desc#0", "Craft a pickaxe first.",
+                "quest.4.quest_desc#1", "Then mine some stone."), pending(q));
+    }
+
+    @Test
+    void unaVarianteConElInglesCopiadoNoSeUsa(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        Path lang = tmp.resolve("lang");
+        write(lang.resolve("en_us.snbt"), EN);
+        write(lang.resolve("es_mx.snbt"), """
+                {
+                \tchapter.1.title: "&fBasic Tools"
+                \tchapter.3.title: "&fHola Mundo"
+                }
+                """);
+        var q = FtbQuests.scan(lang, tmp.resolve("estado"), "es_es", List.of("es_mx"));
+        assertEquals(Set.of("chapter.3.title"), q.variant.keySet());
+        assertTrue(pending(q).containsKey("chapter.1.title"));
+    }
+
+    @Test
+    void dosPasadasSiguenTraduciendoElInglesCopiado(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        Path lang = tmp.resolve("lang"), state = tmp.resolve("estado");
+        write(lang.resolve("en_us.snbt"), EN);
+        write(lang.resolve("es_es.snbt"), "{\n\tchapter.1.title: \"&fBasic Tools\"\n}\n");
+        var q = FtbQuests.scan(lang, state, "es_es", List.of());
+        assertTrue(FtbQuests.write(q, Map.of("chapter.1.title", "Herramientas básicas")));
+        assertTrue(Files.readString(lang.resolve("es_es.snbt")).contains("Herramientas básicas"));
+
+        // Segunda pasada: lo escrito por el mod no es oficial; el original del modpack sigue siendo el inglés copiado.
+        var again = FtbQuests.scan(lang, state, "es_es", List.of());
+        assertTrue(again.base.isEmpty());
+        assertTrue(pending(again).containsKey("chapter.1.title"));
+        assertFalse(FtbQuests.write(again, Map.of("chapter.1.title", "Herramientas básicas")));
+    }
+
+    @Test
+    void modpackRecienInstaladoConSoloLasCarpetas(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        // Como ATM10 recién instalado: ni en_us.snbt ni es_es.snbt; el splitter los arma al entrar al primer mundo.
+        Path lang = tmp.resolve("lang");
+        write(lang.resolve("en_us/chapter.snbt"), "{\n\tchapter.1.title: \"&fBasic Tools\"\n\tchapter.3.title: \"&fHello World\"\n}\n");
+        write(lang.resolve("en_us/chapters/basic.snbt"), "{\n\tquest.4.quest_desc: [\"Craft a pickaxe first.\"]\n}\n");
+        write(lang.resolve("es_es/chapter.snbt"), "{\n\tchapter.3.title: \"&fHola Mundo\"\n}\n");
+        var q = FtbQuests.scan(lang, tmp.resolve("estado"), "es_es", List.of());
+        assertNotNull(q);
+        assertEquals(Set.of("chapter.1.title", "chapter.3.title", "quest.4.quest_desc"), q.english.keySet());
+        assertEquals(Map.of("chapter.3.title", "&fHola Mundo"), q.base);
+        assertEquals(Set.of("chapter.1.title", "quest.4.quest_desc#0"), pending(q).keySet());
+
+        // Lo escrito conserva el oficial de la carpeta, que el splitter vuelve a mezclar al cargar sin cambiar nada.
+        FtbQuests.write(q, Map.of("chapter.1.title", "Herramientas básicas"));
+        Map<String, Object> written = FtbQuests.parse(Files.readString(lang.resolve("es_es.snbt")));
+        assertEquals("&fHola Mundo", written.get("chapter.3.title"));
+        assertEquals("Herramientas básicas", written.get("chapter.1.title"));
+    }
+
+    @Test
+    void elInglesCopiadoDeLaCarpetaSinMezclarEsperaAQueSeMezcle(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        // ATM10 recién instalado: es_es/ trae "Applied Energistics 2" igual que el inglés. Si se tradujera ya, el
+        // splitter lo pisaría al cargar el mundo y reescribiría el archivo del mod.
+        Path lang = tmp.resolve("lang"), state = tmp.resolve("estado");
+        write(lang.resolve("en_us/chapter.snbt"), "{\n\tchapter.5.title: \"&fApplied Energistics 2\"\n\tchapter.1.title: \"&fBasic Tools\"\n}\n");
+        write(lang.resolve("es_es/chapter.snbt"), "{\n\tchapter.5.title: \"&fApplied Energistics 2\"\n}\n");
+        var q = FtbQuests.scan(lang, state, "es_es", List.of());
+        assertEquals(Set.of("chapter.5.title"), q.base.keySet());
+        assertEquals(Set.of("chapter.1.title"), pending(q).keySet());
+        FtbQuests.write(q, Map.of("chapter.1.title", "Herramientas básicas"));
+
+        // Lo que hace el splitter al cargar el mundo (sin cambios en es_es.snbt, solo renombra).
+        Files.move(lang.resolve("en_us/chapter.snbt"), lang.resolve("en_us/chapter.snbt_merged"));
+        Files.move(lang.resolve("es_es/chapter.snbt"), lang.resolve("es_es/chapter.snbt_merged"));
+
+        var again = FtbQuests.scan(lang, state, "es_es", List.of());
+        assertTrue(again.base.isEmpty());
+        assertEquals(Set.of("chapter.1.title", "chapter.5.title"), pending(again).keySet());
+    }
+
+    @Test
+    void loOficialSeEscribeSinCambiarUnByte(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        // ATM10 escribe los saltos como \\n; si se reescribieran como \n, el splitter los vería distintos y pisaría el
+        // archivo del mod al cargar el mundo.
+        Path lang = tmp.resolve("lang");
+        write(lang.resolve("en_us/chapter.snbt"),
+                "{\n\tquest.1.quest_desc: [\"Welcome!\\\\n\\\\nHave fun.\"]\n\tchapter.2.title: \"&fBasic Tools\"\n}\n");
+        String official = "[\n\t\t\"¡Bienvenido!\\\\n\\\\nDiviértete.\"\n\t\t'Con \\\"comillas\\\"'\n\t]";
+        // Una clave que no está en inglés también se conserva: si faltara, el splitter la agregaría y reescribiría el archivo.
+        write(lang.resolve("es_es/chapter.snbt"), "{\n\tquest.1.quest_desc: " + official + "\n\tchapter.9.title: \"&fSolo en español\"\n}\n");
+        var q = FtbQuests.scan(lang, tmp.resolve("estado"), "es_es", List.of());
+        FtbQuests.write(q, Map.of("chapter.2.title", "Herramientas básicas"));
+        String written = Files.readString(lang.resolve("es_es.snbt"));
+        assertTrue(written.contains("\tquest.1.quest_desc: " + official + "\n"), written);
+        assertTrue(written.contains("\tchapter.9.title: \"&fSolo en español\"\n"), written);
+        assertEquals(FtbQuests.parse("{\n\tquest.1.quest_desc: " + official + "\n}").get("quest.1.quest_desc"),
+                FtbQuests.parse(written).get("quest.1.quest_desc"));
+    }
+
+    @Test
+    void lasCarpetasSinMezclarPisanAlArchivoYLasMezcladasNo(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        Path lang = tmp.resolve("lang");
+        write(lang.resolve("en_us.snbt"), """
+                {
+                \ta.1.title: "Old text here"
+                \tb.2.title: "Fresh text here"
+                }
+                """);
+        write(lang.resolve("en_us/chapters/one.snbt"), "{\n\ta.1.title: \"New text here\"\n\tc.3.title: \"Only in folder\"\n}\n");
+        write(lang.resolve("en_us/chapters/two.snbt_merged"), "{\n\tb.2.title: \"Stale text here\"\n\td.4.title: \"Only merged\"\n}\n");
+        write(lang.resolve("en_us/roto.snbt"), "{ esto no es snbt");
+        var q = FtbQuests.scan(lang, tmp.resolve("estado"), "es_es", List.of());
+        assertEquals("New text here", q.english.get("a.1.title"));
+        assertEquals("Fresh text here", q.english.get("b.2.title"));
+        assertEquals("Only in folder", q.english.get("c.3.title"));
+        assertEquals("Only merged", q.english.get("d.4.title"));
+    }
+
+    @Test
+    void sinMisionesNoHayNada(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        assertNull(FtbQuests.scan(tmp.resolve("lang"), tmp.resolve("estado"), "es_es", List.of()));
     }
 }

@@ -1406,9 +1406,13 @@ public class TranslationJob implements Runnable {
         sb.append("Descargados de la comunidad: ").append(fromShared)
                 .append(cfg.useSharedTranslations ? "" : " (opción apagada)").append('\n');
         if (done > 0) sb.append("¿Compartir lo nuevo con la comunidad? Herramientas → Compartir…\n");
-        sb.append("Archivos de libros con textos por traducir: ").append(bookFiles).append('\n');
-        sb.append("Textos de misiones (FTB Quests) sin español: ").append(questTexts)
+        // Lo que no tiene español oficial y traduce este mod, ya sea ahora o de antes (caché, comunidad): no es lo pendiente.
+        sb.append("Archivos de libros sin español oficial (los traduce este mod): ").append(bookFiles).append('\n');
+        sb.append("Textos de misiones (FTB Quests) sin español oficial (los traduce este mod): ").append(questTexts)
                 .append(quests == null && oldQuests == null ? " (el modpack no tiene misiones que se puedan traducir)" : "").append('\n');
+        if (quests != null || oldQuests != null) {
+            sb.append("Las misiones se cargan al entrar a un mundo: si estabas en uno, salí y volvé a entrar para verlas.\n");
+        }
         if (cfg.communityOnly) {
             sb.append("Modo: solo comunidad (sin IA)\n");
             if (missing >= 0) sb.append("Quedaron en inglés: ").append(missing).append('\n');
@@ -1419,6 +1423,9 @@ public class TranslationJob implements Runnable {
             sb.append('\n');
         } else {
             sb.append("Textos únicos enviados a la IA: ").append(done).append(" de ").append(total).append('\n');
+            if (total == 0 && (questTexts > 0 || bookFiles > 0)) {
+                sb.append("  (no hacía falta: lo que no tiene español oficial ya estaba traducido de antes, en el caché o la comunidad)\n");
+            }
             sb.append("Fallidos (quedan en el idioma original): ").append(failed).append('\n');
             sb.append("Omitidos (fallaron ").append(FailureLog.MAX_RUNS).append(" veces con esta IA; se reintentan si cambiás de modelo o de servicio): ")
                     .append(skipped).append("\n\n");
